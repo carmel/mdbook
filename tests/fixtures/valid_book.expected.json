@@ -1,0 +1,13 @@
+{
+  "summary_sha256": "fa57224bc4bfb7003e530feb715ad17e56634d34deeca818f545f3584b3ca9be",
+  "chapters_sha256": {
+    "ch-001": "e503d0bf72f1044e7dda7a4809bf02ec291c6841e6e8f46bb327b358909d9a4f",
+    "ch-002": "888a129518eacf9ee58e507c314f7dcbc5bd6c7d7bdbf51e3430c8ff8fd8cce7",
+    "ch-003": "0bc7976f8a7ccc0bf2da37b4e3d9cbb46f10eced488b6673fe338bc87a53cdfc"
+  },
+  "assets_sha256": {
+    "assets/cover.jpg": "9379e17908ace5ebbad048e577a74d1a6d1827fa35ad833103a72de111e58230",
+    "assets/diagram.svg": "bbd3e5220e9eda0e6982e9b3e3c1c3168e9c26e43a3b6662ace2f03dde6e217d",
+    "assets/插图.png": "6b059e31b3eeece349b3d46b4359f1d3e1f1b49d975c2102179108a01c187914"
+  }
+}
