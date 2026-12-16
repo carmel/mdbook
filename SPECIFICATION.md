@@ -60,12 +60,10 @@ content:
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - id: chapter-001
-      index: 1
+    - index: 1
       title: "Chapter One"
       file: "chapters/0001.md"
-    - id: chapter-002
-      index: 2
+    - index: 2
       title: "Chapter Two"
       file: "chapters/0002.md"
 ```
@@ -84,8 +82,8 @@ content:
 - `content.encoding`: required; exactly `UTF-8`.
 - `content.markdown`: required; exactly `GFM`.
 - `content.chapters`: required; at least one chapter.
-- Each chapter requires a unique `id`, a unique non-empty `title`, a
-  unique `file`, and an `index` forming the sequence 1..N.
+- Each chapter requires a unique `index` forming the sequence 1..N, a
+  unique non-empty `title`, and a unique `file`.
 - The number of chapters is the length of `content.chapters`. There is
   no `chapter_count` field.
 

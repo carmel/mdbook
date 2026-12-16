@@ -245,6 +245,7 @@ func contentToMap(c ContentMetadata) map[string]any {
 	for k, v := range c.Extensions {
 		m[k] = v
 	}
+	m["type"] = c.Type
 	m["encoding"] = c.Encoding
 	m["markdown"] = c.Markdown
 	chapters := make([]any, len(c.Chapters))
@@ -253,7 +254,6 @@ func contentToMap(c ContentMetadata) map[string]any {
 		for k, v := range ch.Extensions {
 			cm[k] = v
 		}
-		cm["id"] = ch.ID
 		cm["index"] = ch.Index
 		cm["title"] = ch.Title
 		cm["file"] = ch.File

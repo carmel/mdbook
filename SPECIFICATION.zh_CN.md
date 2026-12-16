@@ -58,12 +58,10 @@ content:
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - id: chapter-001
-      index: 1
+    - index: 1
       title: "第一章"
       file: "chapters/0001.md"
-    - id: chapter-002
-      index: 2
+    - index: 2
       title: "第二章"
       file: "chapters/0002.md"
 ```
@@ -81,7 +79,7 @@ content:
 - `content.encoding`：必需，固定为 `UTF-8`。
 - `content.markdown`：必需，固定为 `GFM`。
 - `content.chapters`：必需，至少一个章节。
-- 章节对象必须包含唯一的 `id`、从 1 开始连续递增的 `index`、非空
+- 章节对象必须包含唯一的从 1 开始连续递增的 `index`、非空的唯一
   `title` 和唯一的 `file`。
 - 章节数组长度即章节总数；不定义 `chapter_count`。
 

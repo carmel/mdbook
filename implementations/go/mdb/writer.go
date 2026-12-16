@@ -58,6 +58,9 @@ func (w *Writer) SetManifest(m Manifest) error {
 	if clone.Book.Summary == "" {
 		clone.Book.Summary = "summary.md"
 	}
+	if clone.Content.Type == "" {
+		clone.Content.Type = "markdown"
+	}
 	if clone.Content.Encoding == "" {
 		clone.Content.Encoding = "UTF-8"
 	}
@@ -97,8 +100,8 @@ func (w *Writer) AddChapter(chapter Chapter, src io.Reader) error {
 		return newError(ErrValidation, chapter.File, "duplicate chapter file path", nil)
 	}
 	for _, existing := range w.chapters {
-		if existing.chapter.ID == chapter.ID {
-			return newError(ErrValidation, chapter.File, fmt.Sprintf("duplicate chapter ID %q", chapter.ID), nil)
+		if existing.chapter.Index == chapter.Index {
+			return newError(ErrValidation, chapter.File, fmt.Sprintf("duplicate chapter index %d", chapter.Index), nil)
 		}
 	}
 	data, err := io.ReadAll(src)
@@ -177,10 +180,10 @@ func (w *Writer) Build(ctx context.Context) error {
 		for _, declared := range m.Content.Chapters {
 			staged, ok := w.chapters[declared.File]
 			if !ok {
-				return newError(ErrValidation, declared.File, fmt.Sprintf("declared chapter %q has no content added", declared.ID), nil)
+				return newError(ErrValidation, declared.File, fmt.Sprintf("declared chapter at index %d has no content added", declared.Index), nil)
 			}
-			if staged.chapter.ID != declared.ID || staged.chapter.Index != declared.Index || staged.chapter.Title != declared.Title {
-				return newError(ErrValidation, declared.File, fmt.Sprintf("added chapter metadata does not match manifest entry %q", declared.ID), nil)
+			if staged.chapter.Index != declared.Index || staged.chapter.Title != declared.Title {
+				return newError(ErrValidation, declared.File, fmt.Sprintf("added chapter metadata does not match manifest entry at index %d", declared.Index), nil)
 			}
 		}
 	}

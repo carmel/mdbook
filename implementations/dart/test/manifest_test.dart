@@ -14,11 +14,11 @@ book:
   language: "zh-CN"
   summary: "summary.md"
 content:
+  type: markdown
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - id: ch-1
-      index: 1
+    - index: 1
       title: "第一章"
       file: "chapters/0001.md"
 ''';
@@ -53,11 +53,11 @@ book:
   language: "zh-CN"
   summary: "summary.md"
 content:
+  type: markdown
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - id: ch-1
-      index: 1
+    - index: 1
       title: "第一章"
       file: "chapters/0001.md"
 org.example.ext:

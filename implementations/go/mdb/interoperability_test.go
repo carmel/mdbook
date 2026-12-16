@@ -8,6 +8,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"github.com/carmel/mdbook/implementations/go/mdb"
@@ -47,13 +48,14 @@ func TestSharedFixturesInteroperability(t *testing.T) {
 		t.Fatalf("summary hash mismatch")
 	}
 
-	for id, wantHash := range expected.Chapters {
-		chBytes, err := r.Chapter(ctx, id)
+	for idxStr, wantHash := range expected.Chapters {
+		idx, _ := strconv.Atoi(idxStr)
+		chBytes, err := r.ChapterByIndex(ctx, idx)
 		if err != nil {
-			t.Fatalf("Chapter(%s): %v", id, err)
+			t.Fatalf("ChapterByIndex(%d): %v", idx, err)
 		}
 		if sum := sha256.Sum256(chBytes); hex.EncodeToString(sum[:]) != wantHash {
-			t.Fatalf("chapter %s hash mismatch", id)
+			t.Fatalf("chapter index %d hash mismatch", idx)
 		}
 	}
 

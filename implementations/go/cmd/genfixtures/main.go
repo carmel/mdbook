@@ -126,14 +126,15 @@ func main() {
 			Rights:      "Copyright 2026",
 		},
 		Content: mdb.ContentMetadata{
+			Type:     "markdown",
 			Encoding: "UTF-8",
 			Markdown: "GFM",
 			Chapters: []mdb.Chapter{
 				// Deliberately place index 1 on file 0002.md and index 2 on 0001.md
 				// so reading order depends strictly on `index`.
-				{ID: "ch-001", Index: 1, Title: "第一章", File: "chapters/0002.md"},
-				{ID: "ch-002", Index: 2, Title: "第二章", File: "chapters/0001.md"},
-				{ID: "ch-003", Index: 3, Title: "第三章（中文路径）", File: "chapters/第三章.md"},
+				{Index: 1, Title: "第一章", File: "chapters/0002.md"},
+				{Index: 2, Title: "第二章", File: "chapters/0001.md"},
+				{Index: 3, Title: "第三章（中文路径）", File: "chapters/第三章.md"},
 			},
 		},
 		Extensions: map[string]any{
@@ -157,9 +158,9 @@ func main() {
 	expected := expectedHashes{
 		Summary: shaHex(summaryBytes),
 		Chapters: map[string]string{
-			"ch-001": shaHex(ch1Bytes),
-			"ch-002": shaHex(ch2Bytes),
-			"ch-003": shaHex(ch3Bytes),
+			"1": shaHex(ch1Bytes),
+			"2": shaHex(ch2Bytes),
+			"3": shaHex(ch3Bytes),
 		},
 		Assets: map[string]string{
 			"assets/cover.jpg":   shaHex(coverBytes),
@@ -185,10 +186,11 @@ func main() {
 			Summary:  "summary.md",
 		},
 		Content: mdb.ContentMetadata{
+			Type:     "markdown",
 			Encoding: "UTF-8",
 			Markdown: "GFM",
 			Chapters: []mdb.Chapter{
-				{ID: "ch-1", Index: 1, Title: "Only Chapter", File: "chapters/0001.md"},
+				{Index: 1, Title: "Only Chapter", File: "chapters/0001.md"},
 			},
 		},
 	}
@@ -208,11 +210,11 @@ book:
   language: "en"
   summary: "summary.md"
 content:
+  type: markdown
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - id: ch-1
-      index: 1
+    - index: 1
       title: "One"
       file: "chapters/0001.md"
 `

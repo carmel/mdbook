@@ -15,10 +15,8 @@ void main() {
       final expectedJson = jsonDecode(
         File(_fixturePath('valid_book.expected.json')).readAsStringSync(),
       ) as Map<String, Object?>;
-      final expectedChapters =
-          expectedJson['chapters_sha256'] as Map<String, Object?>;
-      final expectedAssets =
-          expectedJson['assets_sha256'] as Map<String, Object?>;
+      final expectedChapters = expectedJson['chapters_sha256'] as Map<String, Object?>;
+      final expectedAssets = expectedJson['assets_sha256'] as Map<String, Object?>;
 
       final reader = await MdbReader.open(
         _fixturePath('valid_book.mdb'),
@@ -50,16 +48,14 @@ void main() {
 
         // Verify reading order is strictly defined by `index`, not ZIP filename/order.
         final chByIndex1 = await reader.readChapterByIndex(1);
-        final chById1 = await reader.readChapter('ch-001');
-        expect(chByIndex1, chById1);
-        expect(_sha256Utf8(chByIndex1), expectedChapters['ch-001']);
+        expect(_sha256Utf8(chByIndex1), expectedChapters['1']);
 
         final chByIndex2 = await reader.readChapterByIndex(2);
-        expect(_sha256Utf8(chByIndex2), expectedChapters['ch-002']);
+        expect(_sha256Utf8(chByIndex2), expectedChapters['2']);
 
         // Non-ASCII chapter filename.
         final chByIndex3 = await reader.readChapterByIndex(3);
-        expect(_sha256Utf8(chByIndex3), expectedChapters['ch-003']);
+        expect(_sha256Utf8(chByIndex3), expectedChapters['3']);
 
         // Verify asset hashes (both Stored and Method 93).
         for (final entry in expectedAssets.entries) {

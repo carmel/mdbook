@@ -29,11 +29,11 @@ func sampleMinimalManifest() mdb.Manifest {
 			Summary:  "summary.md",
 		},
 		Content: mdb.ContentMetadata{
+			Type:     "markdown",
 			Encoding: "UTF-8",
 			Markdown: "GFM",
 			Chapters: []mdb.Chapter{
 				{
-					ID:    "chapter-001",
 					Index: 1,
 					Title: "第一章",
 					File:  "chapters/0001.md",
@@ -93,9 +93,10 @@ func buildTestBookBytes(t *testing.T, opts ...mdb.WriterOption) []byte {
 	m.Extensions = map[string]any{
 		"org.example.custom": map[string]any{"series": "MDB"},
 	}
+	m.Content.Type = "markdown"
 	m.Content.Chapters = []mdb.Chapter{
-		{ID: "ch-2", Index: 2, Title: "第二章", File: "chapters/0002.md"},
-		{ID: "ch-1", Index: 1, Title: "第一章", File: "chapters/0001.md"},
+		{Index: 2, Title: "第二章", File: "chapters/0002.md"},
+		{Index: 1, Title: "第一章", File: "chapters/0001.md"},
 	}
 
 	if err := w.SetManifest(m); err != nil {
@@ -200,9 +201,9 @@ func TestWriteReadRoundTripAndCompression(t *testing.T) {
 		t.Fatalf("unexpected ch1: %q", ch1)
 	}
 
-	ch2, err := r.Chapter(ctx, "ch-2")
+	ch2, err := r.ChapterByIndex(ctx, 2)
 	if err != nil {
-		t.Fatalf("Chapter(ch-2): %v", err)
+		t.Fatalf("ChapterByIndex(2): %v", err)
 	}
 	if !strings.Contains(string(ch2), "第二章") {
 		t.Fatalf("unexpected ch2: %q", ch2)
@@ -230,7 +231,7 @@ func TestOpenFileAndNonASCIIEntries(t *testing.T) {
 	w := mdb.NewWriter(&buf)
 	m := sampleMinimalManifest()
 	m.Content.Chapters = []mdb.Chapter{
-		{ID: "c1", Index: 1, Title: "第一章·序幕", File: "chapters/第一章.md"},
+		{Index: 1, Title: "第一章·序幕", File: "chapters/第一章.md"},
 	}
 	_ = w.SetManifest(m)
 	_ = w.SetSummary(strings.NewReader("摘要内容"))
@@ -249,9 +250,9 @@ func TestOpenFileAndNonASCIIEntries(t *testing.T) {
 	}
 	defer func() { _ = r.Close() }()
 
-	data, err := r.Chapter(context.Background(), "c1")
+	data, err := r.ChapterByIndex(context.Background(), 1)
 	if err != nil || string(data) != "# 序幕\n\n你好世界" {
-		t.Fatalf("Chapter: %q, err=%v", data, err)
+		t.Fatalf("ChapterByIndex: %q, err=%v", data, err)
 	}
 	img, err := r.ReadAsset(context.Background(), "assets/插图-1.png")
 	if err != nil {
@@ -307,11 +308,11 @@ book:
   language: "en"
   summary: "summary.md"
 content:
+  type: markdown
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - id: c1
-      index: 1
+    - index: 1
       title: "One"
       file: "chapters/0001.md"
 `
@@ -685,7 +686,7 @@ func TestCorruptEntryAndTamperedChecksumAndCancellation(t *testing.T) {
 	}
 	canceledCtx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if _, err := r.Chapter(canceledCtx, "ch-1"); !errors.Is(err, context.Canceled) {
+	if _, err := r.ChapterByIndex(canceledCtx, 1); !errors.Is(err, context.Canceled) {
 		t.Fatalf("expected context.Canceled, got %v", err)
 	}
 	_ = r.Close()

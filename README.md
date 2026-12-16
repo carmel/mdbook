@@ -28,12 +28,9 @@ It provides a simple and extensible way to package books, documents, chapters, a
 
 ## Repository Structure
 
-- `docs/specification/` — Official MDB specifications.
-- `docs/design/` — Implementation design documents.
 - `implementations/go/` — Go reference implementation.
 - `implementations/dart/` — Dart reader implementation.
 - `tests/` — Shared fixtures and interoperability tests.
-- `examples/` — Example MDB packages.
 
 ## Implementations
 
@@ -58,5 +55,3 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
 
 ---
-
-**MDB — A simple, open format for Markdown-based books.**

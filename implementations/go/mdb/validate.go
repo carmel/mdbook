@@ -132,6 +132,9 @@ func ValidateManifest(m Manifest, limits Limits) error {
 		}
 	}
 
+	if m.Content.Type != "markdown" {
+		return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("content.type must be \"markdown\", got %q", m.Content.Type), nil)
+	}
 	if m.Content.Encoding != "UTF-8" {
 		return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("content.encoding must be \"UTF-8\", got %q", m.Content.Encoding), nil)
 	}
@@ -147,19 +150,10 @@ func ValidateManifest(m Manifest, limits Limits) error {
 		return newError(ErrResourceLimit, "manifest.yaml", fmt.Sprintf("chapter count %d exceeds limit %d", n, limits.MaxChapters), nil)
 	}
 
-	seenIDs := make(map[string]struct{}, n)
 	seenFiles := make(map[string]struct{}, n)
 	seenIndices := make([]bool, n+1)
 
 	for i, ch := range m.Content.Chapters {
-		if strings.TrimSpace(ch.ID) == "" {
-			return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("chapters[%d].id must be non-empty", i), nil)
-		}
-		if _, dup := seenIDs[ch.ID]; dup {
-			return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("duplicate chapter id %q", ch.ID), nil)
-		}
-		seenIDs[ch.ID] = struct{}{}
-
 		if strings.TrimSpace(ch.Title) == "" {
 			return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("chapters[%d].title must be non-empty", i), nil)
 		}
@@ -172,7 +166,7 @@ func ValidateManifest(m Manifest, limits Limits) error {
 		seenFiles[ch.File] = struct{}{}
 
 		if ch.Index < 1 || ch.Index > n {
-			return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("chapter %q index %d out of contiguous range 1..%d", ch.ID, ch.Index, n), nil)
+			return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("chapter at position %d has index %d out of contiguous range 1..%d", i, ch.Index, n), nil)
 		}
 		if seenIndices[ch.Index] {
 			return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("duplicate chapter index %d", ch.Index), nil)
@@ -292,6 +286,7 @@ func decodeBookMetadata(raw map[string]any) BookMetadata {
 
 func decodeContentMetadata(raw map[string]any) (ContentMetadata, error) {
 	var c ContentMetadata
+	c.Type, _ = raw["type"].(string)
 	c.Encoding, _ = raw["encoding"].(string)
 	c.Markdown, _ = raw["markdown"].(string)
 
@@ -307,14 +302,13 @@ func decodeContentMetadata(raw map[string]any) (ContentMetadata, error) {
 			return ContentMetadata{}, newError(ErrValidation, "manifest.yaml", fmt.Sprintf("chapters[%d].index must be an integer", i), nil)
 		}
 		ch := Chapter{
-			ID:    asString(cm["id"]),
 			Index: idx,
 			Title: asString(cm["title"]),
 			File:  asString(cm["file"]),
 		}
 		for k, v := range cm {
 			switch k {
-			case "id", "index", "title", "file":
+			case "index", "title", "file":
 			default:
 				if ch.Extensions == nil {
 					ch.Extensions = make(map[string]any)

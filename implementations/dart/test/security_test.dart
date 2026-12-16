@@ -17,11 +17,11 @@ book:
   language: "en"
   summary: "summary.md"
 content:
+  type: markdown
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - id: c1
-      index: 1
+    - index: 1
       title: "First"
       file: "chapters/0001.md"
 ''';
@@ -139,7 +139,14 @@ void main() {
         (name: 'manifest.yaml', data: utf8.encode(_minManifest), method: 0, flags: 0, extAttr: 0, madeBy: 0x0314),
         (name: 'summary.md', data: utf8.encode('sum'), method: 0, flags: 0, extAttr: 0, madeBy: 0x0314),
         (name: 'chapters/0001.md', data: utf8.encode('ch1'), method: 0, flags: 0, extAttr: 0, madeBy: 0x0314),
-        (name: 'assets/link', data: utf8.encode('/etc/passwd'), method: 0, flags: 0, extAttr: 0xA1FF << 16, madeBy: 0x0314),
+        (
+          name: 'assets/link',
+          data: utf8.encode('/etc/passwd'),
+          method: 0,
+          flags: 0,
+          extAttr: 0xA1FF << 16,
+          madeBy: 0x0314
+        ),
       ]);
       await expectLater(
         MdbReader.fromBytes(symlinkZip),
@@ -199,12 +206,9 @@ void main() {
       // Deflate bomb test
       final bigData = Uint8List.fromList(List<int>.filled(256 * 1024, 65));
       final archive = Archive()
-        ..add(ArchiveFile.bytes('manifest.yaml', utf8.encode(_minManifest))
-          ..compression = CompressionType.none)
-        ..add(ArchiveFile.bytes('summary.md', utf8.encode('sum'))
-          ..compression = CompressionType.none)
-        ..add(ArchiveFile.bytes('chapters/0001.md', bigData)
-          ..compression = CompressionType.deflate);
+        ..add(ArchiveFile.bytes('manifest.yaml', utf8.encode(_minManifest))..compression = CompressionType.none)
+        ..add(ArchiveFile.bytes('summary.md', utf8.encode('sum'))..compression = CompressionType.none)
+        ..add(ArchiveFile.bytes('chapters/0001.md', bigData)..compression = CompressionType.deflate);
       final bombBytes = Uint8List.fromList(ZipEncoder().encode(archive));
 
       await expectLater(

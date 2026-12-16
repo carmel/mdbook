@@ -56,7 +56,6 @@ abstract final class ManifestValidator {
   };
 
   static const Set<String> _knownChapterKeys = {
-    'id',
     'index',
     'title',
     'file',
@@ -240,7 +239,6 @@ abstract final class ManifestValidator {
     }
 
     final n = chaptersRaw.length;
-    final seenIds = <String>{};
     final seenFiles = <String>{};
     final seenIndices = List<bool>.filled(n + 1, false);
     final chapters = <MdbChapter>[];
@@ -254,18 +252,6 @@ abstract final class ManifestValidator {
         );
       }
 
-      final id = _requireNonEmptyString(
-        item,
-        'id',
-        context: 'content.chapters[$i]',
-      );
-      if (!seenIds.add(id)) {
-        throw MdbValidationException(
-          'Duplicate chapter id "$id"',
-          path: 'manifest.yaml',
-        );
-      }
-
       final indexVal = item['index'];
       if (indexVal is! int) {
         throw MdbValidationException(
@@ -275,7 +261,7 @@ abstract final class ManifestValidator {
       }
       if (indexVal < 1 || indexVal > n) {
         throw MdbValidationException(
-          'Chapter "$id" index $indexVal out of contiguous range 1..$n',
+          'Chapter at position $i has index $indexVal out of contiguous range 1..$n',
           path: 'manifest.yaml',
         );
       }
@@ -308,7 +294,6 @@ abstract final class ManifestValidator {
 
       chapters.add(
         MdbChapter(
-          id: id,
           index: indexVal,
           title: title,
           file: file,

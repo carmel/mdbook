@@ -38,6 +38,7 @@ type BookMetadata struct {
 
 // ContentMetadata describes the book content format and ordered chapter list.
 type ContentMetadata struct {
+	Type       string         `json:"type" yaml:"type"`
 	Encoding   string         `json:"encoding" yaml:"encoding"`
 	Markdown   string         `json:"markdown" yaml:"markdown"`
 	Chapters   []Chapter      `json:"chapters" yaml:"chapters"`
@@ -46,7 +47,6 @@ type ContentMetadata struct {
 
 // Chapter describes a single chapter entry in content.chapters.
 type Chapter struct {
-	ID         string         `json:"id" yaml:"id"`
 	Index      int            `json:"index" yaml:"index"`
 	Title      string         `json:"title" yaml:"title"`
 	File       string         `json:"file" yaml:"file"`
@@ -104,16 +104,6 @@ func (m Manifest) OrderedChapters() []Chapter {
 		return chapters[i].Index < chapters[j].Index
 	})
 	return chapters
-}
-
-// ChapterByID looks up a chapter by its unique ID.
-func (m Manifest) ChapterByID(id string) (Chapter, bool) {
-	for _, ch := range m.Content.Chapters {
-		if ch.ID == id {
-			return ch.Clone(), true
-		}
-	}
-	return Chapter{}, false
 }
 
 // ChapterByIndex looks up a chapter by its 1-based reading index.

@@ -96,7 +96,7 @@ class MdbReader {
       for (final ch in manifest.content.chapters) {
         if (!archive.hasFile(ch.file)) {
           throw MdbNotFoundException(
-            'Declared chapter "${ch.id}" file is missing',
+            'Declared chapter at index ${ch.index} file is missing',
             path: ch.file,
           );
         }
@@ -139,19 +139,6 @@ class MdbReader {
   Future<String> readSummary() async {
     _ensureOpen();
     return _readUtf8Entry(_manifest.book.summary);
-  }
-
-  /// Reads and decodes a chapter by its manifest `id` as UTF-8 text.
-  Future<String> readChapter(String chapterId) async {
-    _ensureOpen();
-    final ch = _manifest.chapterById(chapterId);
-    if (ch == null) {
-      throw MdbNotFoundException(
-        'Chapter ID not found in manifest',
-        path: chapterId,
-      );
-    }
-    return _readUtf8Entry(ch.file);
   }
 
   /// Reads and decodes a chapter by its 1-based reading `index` as UTF-8 text.
@@ -204,9 +191,7 @@ class MdbReader {
       );
       final dims = inspectImageDimensions(bytes);
       if (dims != null) {
-        if (dims.width <= 0 ||
-            dims.height <= 0 ||
-            dims.pixelCount > _limits.maxImagePixels) {
+        if (dims.width <= 0 || dims.height <= 0 || dims.pixelCount > _limits.maxImagePixels) {
           throw MdbResourceLimitException(
             'Image dimensions ${dims.width}x${dims.height} (${dims.pixelCount} pixels) exceed limit ${_limits.maxImagePixels}',
             path: name,

@@ -90,17 +90,8 @@ class MdbManifest {
 
   /// Chapters sorted in ascending reading order (`index` 1..N).
   List<MdbChapter> get orderedChapters {
-    final sorted = List<MdbChapter>.from(content.chapters)
-      ..sort((a, b) => a.index.compareTo(b.index));
+    final sorted = List<MdbChapter>.from(content.chapters)..sort((a, b) => a.index.compareTo(b.index));
     return List<MdbChapter>.unmodifiable(sorted);
-  }
-
-  /// Looks up a chapter by its unique `id`, or returns `null`.
-  MdbChapter? chapterById(String id) {
-    for (final ch in content.chapters) {
-      if (ch.id == id) return ch;
-    }
-    return null;
   }
 
   /// Looks up a chapter by its 1-based reading `index`, or returns `null`.

@@ -86,7 +86,7 @@ func openFromReaderAt(ra io.ReaderAt, size int64, closer io.Closer, opts ...Read
 	}
 	for _, ch := range m.Content.Chapters {
 		if !arch.hasFile(ch.File) {
-			return nil, newError(ErrNotFound, ch.File, fmt.Sprintf("declared chapter %q file is missing", ch.ID), nil)
+			return nil, newError(ErrNotFound, ch.File, fmt.Sprintf("declared chapter at index %d file is missing", ch.Index), nil)
 		}
 	}
 
@@ -127,21 +127,6 @@ func (r *Reader) Entries() []string {
 // Summary reads and validates UTF-8 bytes of summary.md.
 func (r *Reader) Summary(ctx context.Context) ([]byte, error) {
 	return r.readTextEntry(ctx, r.manifest.Book.Summary)
-}
-
-// Chapter reads and validates UTF-8 bytes of a chapter by its manifest ID.
-func (r *Reader) Chapter(ctx context.Context, id string) ([]byte, error) {
-	r.mu.RLock()
-	if r.closed {
-		r.mu.RUnlock()
-		return nil, ErrClosed
-	}
-	ch, ok := r.manifest.ChapterByID(id)
-	r.mu.RUnlock()
-	if !ok {
-		return nil, newError(ErrNotFound, id, "chapter ID not found in manifest", nil)
-	}
-	return r.readTextEntry(ctx, ch.File)
 }
 
 // ChapterByIndex reads and validates UTF-8 bytes of a chapter by its 1-based reading index.
