@@ -12,22 +12,11 @@ import (
 	"github.com/klauspost/compress/zstd"
 )
 
-func TestUnpack(t *testing.T) {
-	f, err := os.Open("test.mdb")
-	info, err := f.Stat()
-	if err != nil {
-		_ = f.Close()
-		t.Fail()
+func TestUnpackEpub(t *testing.T) {
+	if err := mdb.UnpackEpub("伊索寓言.epub", "output"); err != nil {
+		fmt.Fprintln(os.Stderr, "conversion failed:", err)
+		os.Exit(1)
 	}
-
-	if err := mdb.CheckCentralDirectorySecurity(f, info.Size()); err != nil {
-		t.Fail()
-	}
-
-	zr, err := zip.NewReader(f, info.Size())
-
-	zr.RegisterDecompressor(zstd.ZipMethodWinZip, zstd.ZipDecompressor(zstd.WithDecoderMaxWindow(uint64(64<<20))))
-	fmt.Printf("zr: %v\n", zr)
 }
 
 func TestPack(t *testing.T) {
@@ -51,11 +40,11 @@ func TestPack(t *testing.T) {
 	// Parse YAML manifest
 	manifest, err = mdb.ParseAndValidateManifest(manifestData, mdb.Limits{})
 	if err != nil {
-		fmt.Println("failed to parse manifest: %w", err)
+		fmt.Println("failed to parse manifest:", err)
 	}
 
 	// Create output file
-	outFile, err := os.Create("test.mdb")
+	outFile, err := os.Create("伊索寓言.mdb")
 	if err != nil {
 		fmt.Println("failed to create output file: %w", err)
 	}
@@ -155,4 +144,22 @@ func TestPack(t *testing.T) {
 		fmt.Println("failed to build package: %w", err)
 		return
 	}
+}
+
+func TestUnpack(t *testing.T) {
+	f, err := os.Open("伊索寓言.mdb")
+	info, err := f.Stat()
+	if err != nil {
+		_ = f.Close()
+		t.Fail()
+	}
+
+	if err := mdb.CheckCentralDirectorySecurity(f, info.Size()); err != nil {
+		t.Fail()
+	}
+
+	zr, err := zip.NewReader(f, info.Size())
+
+	zr.RegisterDecompressor(zstd.ZipMethodWinZip, zstd.ZipDecompressor(zstd.WithDecoderMaxWindow(uint64(64<<20))))
+	fmt.Printf("zr: %v\n", zr)
 }

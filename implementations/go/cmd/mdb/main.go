@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -13,11 +14,12 @@ import (
 const usage = `MDB - Markdown Book Format CLI
 
 Usage:
-  mdb info <file.mdb>              Show book metadata
-  mdb validate <file.mdb>          Validate MDB package
-  mdb unpack <file.mdb> <outdir>  Extract MDB package to directory
-  mdb pack <indir> <file.mdb>      Create MDB package from directory
-  mdb toc <file.mdb>               Show table of contents
+  mdb info <file.mdb>              		Show book metadata
+  mdb validate <file.mdb>          		Validate MDB package
+  mdb unpack <file.mdb> <outdir>  		Extract MDB package to directory
+  mdb pack <indir> <file.mdb>      		Create MDB package from directory
+  mdb unpack_epub <file.epub> <outdir>  Extract EPUB package to directory
+  mdb toc <file.mdb>               		Show table of contents
 
 Options:
   -h, --help    Show this help message
@@ -53,6 +55,15 @@ func main() {
 	case "toc":
 		if err := cmdToc(os.Args[2:]); err != nil {
 			fatal(err)
+		}
+	case "unpack_epub":
+		if len(os.Args[2:]) < 2 {
+			fatal(errors.New("usage: mdb unpack_epub <file.epub> <outdir>"))
+		}
+
+		if err := mdb.UnpackEpub(os.Args[2], os.Args[3]); err != nil {
+			fmt.Fprintln(os.Stderr, "conversion failed:", err)
+			os.Exit(1)
 		}
 	case "-h", "--help", "help":
 		fmt.Print(usage)
