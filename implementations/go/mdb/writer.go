@@ -25,7 +25,6 @@ type Writer struct {
 	cfg         writerConfig
 	manifest    *Manifest
 	summary     []byte
-	hasSummary  bool
 	chapters    map[string]stagedChapter
 	chapterList []Chapter
 	assets      map[string][]byte
@@ -57,9 +56,6 @@ func (w *Writer) SetManifest(m Manifest) error {
 	if clone.Version == "" {
 		clone.Version = "1.0.0"
 	}
-	if clone.Book.Summary == "" {
-		clone.Book.Summary = "summary.md"
-	}
 	if clone.Content.Encoding == "" {
 		clone.Content.Encoding = "UTF-8"
 	}
@@ -73,7 +69,7 @@ func (w *Writer) SetManifest(m Manifest) error {
 // SetSummary sets the UTF-8 Markdown content of summary.md.
 func (w *Writer) SetSummary(src io.Reader) error {
 	if src == nil {
-		return newError(ErrValidation, "summary.md", "nil summary reader", nil)
+		return nil
 	}
 	data, err := io.ReadAll(src)
 	if err != nil {
@@ -83,7 +79,6 @@ func (w *Writer) SetSummary(src io.Reader) error {
 		return newError(ErrValidation, "summary.md", "summary.md must be valid UTF-8", nil)
 	}
 	w.summary = data
-	w.hasSummary = true
 	return nil
 }
 
@@ -152,9 +147,6 @@ func (w *Writer) Build(ctx context.Context) error {
 	if w.manifest == nil {
 		return newError(ErrValidation, "manifest.yaml", "manifest has not been set", nil)
 	}
-	if !w.hasSummary {
-		return newError(ErrValidation, "summary.md", "summary.md has not been set", nil)
-	}
 
 	m := w.manifest.Clone()
 	if len(m.Content.Chapters) == 0 {
@@ -195,7 +187,9 @@ func (w *Writer) Build(ctx context.Context) error {
 
 	files := make(map[string][]byte, 2+len(w.chapters)+len(w.assets))
 	files["manifest.yaml"] = manifestBytes
-	files[m.Book.Summary] = w.summary
+	if m.Book.Summary != "" {
+		files[m.Book.Summary] = w.summary
+	}
 	for p, ch := range w.chapters {
 		files[p] = ch.data
 	}

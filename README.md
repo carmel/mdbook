@@ -67,7 +67,7 @@ mdb info example.mdb
 mdb validate example.mdb
 
 # 解包
-mdb extract example.mdb ./output
+mdb unpack example.mdb ./output
 
 # 从目录创建书籍
 mdb pack ./book ./example.mdb

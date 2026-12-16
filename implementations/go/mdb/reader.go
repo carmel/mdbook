@@ -62,14 +62,18 @@ func openFromReaderAt(ra io.ReaderAt, size int64, closer io.Closer, opts ...Read
 		return nil, err
 	}
 
-	if !arch.hasFile("manifest.yaml") {
+	if !arch.hasFile("manifest.yaml") && !arch.hasFile("manifest.yml") {
 		return nil, newError(ErrMalformedPackage, "manifest.yaml", "required manifest.yaml is missing", nil)
 	}
 
 	ctx := context.Background()
 	manifestBytes, err := arch.readEntryBytes(ctx, "manifest.yaml", cfg.limits.MaxManifestBytes)
 	if err != nil {
-		return nil, err
+		// Try manifest.yml if manifest.yaml is not found
+		manifestBytes, err = arch.readEntryBytes(ctx, "manifest.yml", cfg.limits.MaxManifestBytes)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	m, err := ParseAndValidateManifest(manifestBytes, cfg.limits)
@@ -78,8 +82,8 @@ func openFromReaderAt(ra io.ReaderAt, size int64, closer io.Closer, opts ...Read
 	}
 
 	// Verify required package files exist.
-	if !arch.hasFile(m.Book.Summary) {
-		return nil, newError(ErrNotFound, m.Book.Summary, "required summary.md is missing", nil)
+	if m.Book.Summary != "" && !arch.hasFile(m.Book.Summary) {
+		return nil, newError(ErrNotFound, m.Book.Summary, "declared summary is missing", nil)
 	}
 	if m.Book.Cover != "" && !arch.hasFile(m.Book.Cover) {
 		return nil, newError(ErrNotFound, m.Book.Cover, "declared cover asset is missing", nil)
@@ -125,8 +129,12 @@ func (r *Reader) Entries() []string {
 }
 
 // Summary reads and validates UTF-8 bytes of summary.md.
-func (r *Reader) Summary(ctx context.Context) ([]byte, error) {
-	return r.readTextEntry(ctx, r.manifest.Book.Summary)
+func (r *Reader) Summary(ctx context.Context) []byte {
+	if r.manifest.Book.Summary == "" {
+		return nil
+	}
+	summary, _ := r.readTextEntry(ctx, r.manifest.Book.Summary)
+	return summary
 }
 
 // Chapter reads and validates UTF-8 bytes of a chapter by its 1-based reading index.

@@ -85,8 +85,7 @@ API 草案中的 `fromBytes` 适用于小文件或测试；大型 MDB
 5.  将解析结果限制为 JSON-compatible
     类型：`Map<String, Object?>`、`List`、字符串、数字、布尔值和 null。
 6.  校验字段、固定值、UUID、BCP 47 语言标签、章节 ID、文件路径。
-7.  检查 `summary.md` 和所有章节文件存在。
-8.  按需读取正文与资源，并在读取过程中执行大小限制。
+7.  按需读取正文与资源，并在读取过程中执行大小限制。
 
 ## 6. ZIP Zstandard 处理
 

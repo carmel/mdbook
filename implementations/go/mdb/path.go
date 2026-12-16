@@ -4,8 +4,6 @@ import (
 	"path"
 	"regexp"
 	"strings"
-
-	"github.com/carmel/mdbook/implementations/go/mdb/internal/zipguard"
 )
 
 var chapterPathPattern = regexp.MustCompile(`^chapters/[^/]+\.md$`)
@@ -35,7 +33,7 @@ var precompressedExtensions = map[string]struct{}{
 
 // ValidatePackagePath validates a package-relative POSIX file path using OS-independent rules.
 func ValidatePackagePath(p string) error {
-	if err := zipguard.ValidateEntryName(p, false); err != nil {
+	if err := ValidateEntryName(p, false); err != nil {
 		return newError(ErrPathViolation, p, err.Error(), err)
 	}
 	return nil

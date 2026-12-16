@@ -17,7 +17,7 @@ Manifest。MDB 不定义 DRM 或加密机制。
 ```text
 book.mdb
 ├── manifest.yaml       # 必需；唯一标准 Manifest
-├── summary.md          # 必需；简介或摘要
+├── summary.md          # 可选；简介或摘要
 ├── assets/
 │   ├── cover.jpg       # 可选；约定封面路径
 │   └── ...             # 图片及其他资源
@@ -70,7 +70,7 @@ content:
 - `book.author`：必需，字符串数组，可包含多个作者。
 - `book.language`：必需，BCP 47 语言标签。
 - `book.cover`：可选；若存在，必须为 `assets/cover.jpg`。
-- `book.summary`：必需，固定为 `summary.md`。
+- `book.summary`：可选，固定为 `summary.md`。
 - `content.encoding`：必需，固定为 `UTF-8`。
 - `content.markdown`：必需，固定为 `GFM`。
 - `content.chapters`：必需，至少一个章节。

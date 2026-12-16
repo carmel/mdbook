@@ -53,7 +53,7 @@ func Open(path string, opts ...ReaderOption) (*Reader, error)
 func OpenReaderAt(r io.ReaderAt, size int64, opts ...ReaderOption) (*Reader, error)
 
 func (r *Reader) Manifest() Manifest
-func (r *Reader) Summary(ctx context.Context) ([]byte, error)
+func (r *Reader) Summary(ctx context.Context) ([]byte)
 func (r *Reader) Chapter(ctx context.Context, index int) ([]byte, error)
 func (r *Reader) OpenAsset(ctx context.Context, name string) (io.ReadCloser, error)
 func (r *Reader) Validate(ctx context.Context, mode ValidationMode) []Diagnostic

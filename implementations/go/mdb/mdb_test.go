@@ -182,10 +182,7 @@ func TestWriteReadRoundTripAndCompression(t *testing.T) {
 		t.Fatalf("Manifest() exposed mutable internal state")
 	}
 
-	summary, err := r.Summary(ctx)
-	if err != nil {
-		t.Fatalf("Summary: %v", err)
-	}
+	summary := r.Summary(ctx)
 	if !strings.Contains(string(summary), "测试书") {
 		t.Fatalf("unexpected summary: %q", summary)
 	}
@@ -717,7 +714,6 @@ func TestCorruptEntryAndTamperedChecksumAndCancellation(t *testing.T) {
 	}
 	rBad, err := mdb.OpenReaderAt(bytes.NewReader(brokenZip), int64(len(brokenZip)))
 	if err == nil {
-		_, err = rBad.Summary(context.Background())
 		_ = rBad.Close()
 	}
 	if !errors.Is(err, mdb.ErrMalformedPackage) {

@@ -80,12 +80,6 @@ class MdbReader {
       final rawMap = ManifestParser.parseBytes(manifestBytes);
       final manifest = ManifestValidator.validate(rawMap, limits: limits);
 
-      if (!archive.hasFile(manifest.book.summary)) {
-        throw MdbNotFoundException(
-          'Required summary.md is missing',
-          path: manifest.book.summary,
-        );
-      }
       final cover = manifest.book.cover;
       if (cover != null && !archive.hasFile(cover)) {
         throw MdbNotFoundException(
@@ -141,7 +135,10 @@ class MdbReader {
   /// Reads and decodes `summary.md` as UTF-8 text.
   Future<String> readSummary() async {
     _ensureOpen();
-    return _readUtf8Entry(_manifest.book.summary);
+    if (_manifest.book.summary == null || _manifest.book.summary == '') {
+      return ''; // Return empty string if summary is not defined in the manifest
+    }
+    return _readUtf8Entry(_manifest.book.summary!);
   }
 
   /// Reads and decodes a chapter by its 1-based reading `index` as UTF-8 text.
@@ -180,7 +177,9 @@ class MdbReader {
       }
     }
 
-    _readUtf8Entry(_manifest.book.summary);
+    if (_manifest.book.summary != null) {
+      _readUtf8Entry(_manifest.book.summary!);
+    }
 
     for (final ch in _manifest.content.chapters) {
       _readUtf8Entry(ch.file);

@@ -9,7 +9,6 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/carmel/mdbook/implementations/go/mdb/internal/zipguard"
 	"github.com/klauspost/compress/zip"
 	"github.com/klauspost/compress/zstd"
 )
@@ -25,7 +24,7 @@ type mdbArchive struct {
 }
 
 func openArchive(r io.ReaderAt, size int64, closer io.Closer, cfg readerConfig) (*mdbArchive, error) {
-	if err := zipguard.CheckCentralDirectorySecurity(r, size); err != nil {
+	if err := CheckCentralDirectorySecurity(r, size); err != nil {
 		return nil, newError(ErrMalformedPackage, "", "ZIP structure check failed", err)
 	}
 
@@ -48,7 +47,8 @@ func openArchive(r io.ReaderAt, size int64, closer io.Closer, cfg readerConfig) 
 	var totalDeclared uint64
 
 	for _, f := range zr.File {
-		if err := zipguard.ValidateEntryName(f.Name, true); err != nil {
+		fmt.Println("ZIP entry:", f.Name)
+		if err := ValidateEntryName(f.Name, true); err != nil {
 			return nil, newError(ErrPathViolation, f.Name, "invalid ZIP entry name", err)
 		}
 
@@ -63,7 +63,7 @@ func openArchive(r io.ReaderAt, size int64, closer io.Closer, cfg readerConfig) 
 			return nil, newError(ErrMalformedPackage, f.Name, "manifest filename must be exact lowercase manifest.yaml or manifest.yml", nil)
 		}
 
-		if err := zipguard.CheckEntrySecurity(&f.FileHeader); err != nil {
+		if err := CheckEntrySecurity(&f.FileHeader); err != nil {
 			return nil, newError(ErrMalformedPackage, f.Name, "unsafe ZIP entry", err)
 		}
 
@@ -80,7 +80,7 @@ func openArchive(r io.ReaderAt, size int64, closer io.Closer, cfg readerConfig) 
 			return nil, newError(ErrResourceLimit, f.Name, fmt.Sprintf("declared entry size %d exceeds limit %d", f.UncompressedSize64, cfg.limits.MaxEntryBytes), nil)
 		}
 
-		if err := zipguard.CheckCompressionRatio(f.CompressedSize64, f.UncompressedSize64, cfg.limits.MaxCompressionRatio, cfg.limits.RatioGraceBytes); err != nil {
+		if err := CheckCompressionRatio(f.CompressedSize64, f.UncompressedSize64, cfg.limits.MaxCompressionRatio, cfg.limits.RatioGraceBytes); err != nil {
 			return nil, newError(ErrResourceLimit, f.Name, err.Error(), nil)
 		}
 
@@ -148,12 +148,9 @@ func (a *mdbArchive) openEntry(ctx context.Context, name string, maxBytes int64)
 		_ = rc.Close()
 		return nil, nil, newError(ErrResourceLimit, name, fmt.Sprintf("session total read limit %d exceeded", a.cfg.limits.MaxTotalBytes), nil)
 	}
-	effectiveMax := maxBytes
-	if remainingTotal < effectiveMax {
-		effectiveMax = remainingTotal
-	}
+	effectiveMax := min(remainingTotal, maxBytes)
 
-	bounded := zipguard.NewBoundedReadCloser(
+	bounded := NewBoundedReadCloser(
 		rc,
 		ctx,
 		effectiveMax,

@@ -18,7 +18,7 @@ canonical YAML manifest. MDB does not define DRM or encryption.
 ```text
 book.mdb
 ├── manifest.yaml       # required; only canonical manifest
-├── summary.md          # required
+├── summary.md          # optional
 ├── assets/
 │   ├── cover.jpg       # optional conventional cover path
 │   └── ...
@@ -30,7 +30,7 @@ book.mdb
 
 - Entries are stored directly at the ZIP root; no extra book-name
   directory is allowed.
-- `manifest.yaml`, `summary.md`, and `chapters/` are required.
+- `manifest.yaml`, and `chapters/` are required.
   `assets/cover.jpg` is optional.
 - Zero-padded chapter filenames are recommended. Reading order is
   defined only by each chapter's index.
@@ -75,7 +75,6 @@ content:
 - `book.author`: required array of strings.
 - `book.language`: required BCP 47 language tag.
 - `book.cover`: optional; if present, exactly `assets/cover.jpg`.
-- `book.summary`: required; exactly `summary.md`.
 - `content.encoding`: required; exactly `UTF-8`.
 - `content.markdown`: required; exactly `GFM`.
 - `content.chapters`: required; at least one chapter.

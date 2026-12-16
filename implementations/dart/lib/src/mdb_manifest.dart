@@ -7,7 +7,7 @@ class MdbBookMetadata {
   final List<String> author;
   final String language;
   final String? cover;
-  final String summary;
+  final String? summary;
   final String? subtitle;
   final List<String> translator;
   final List<String> editor;
@@ -27,7 +27,7 @@ class MdbBookMetadata {
     required List<String> author,
     required this.language,
     this.cover,
-    required this.summary,
+    this.summary,
     this.subtitle,
     List<String> translator = const [],
     List<String> editor = const [],

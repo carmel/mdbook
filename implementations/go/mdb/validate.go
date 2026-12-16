@@ -118,9 +118,6 @@ func ValidateManifest(m Manifest, limits Limits) error {
 	if m.Book.Cover != "" && m.Book.Cover != "assets/cover.jpg" {
 		return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("book.cover must be \"assets/cover.jpg\", got %q", m.Book.Cover), nil)
 	}
-	if m.Book.Summary != "summary.md" {
-		return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("book.summary must be \"summary.md\", got %q", m.Book.Summary), nil)
-	}
 	if m.Book.PublishedAt != "" {
 		if err := validateDate(m.Book.PublishedAt); err != nil {
 			return newError(ErrValidation, "manifest.yaml", "invalid book.published_at", err)

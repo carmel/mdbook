@@ -201,7 +201,9 @@ func bookToMap(b BookMetadata) map[string]any {
 	if b.Cover != "" {
 		m["cover"] = b.Cover
 	}
-	m["summary"] = b.Summary
+	if b.Summary != "" {
+		m["summary"] = b.Summary
+	}
 	if b.Subtitle != "" {
 		m["subtitle"] = b.Subtitle
 	}

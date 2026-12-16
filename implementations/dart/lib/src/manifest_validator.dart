@@ -142,14 +142,7 @@ abstract final class ManifestValidator {
       }
     }
 
-    final summary = _requireString(raw, 'summary', context: 'book');
-    if (summary != 'summary.md') {
-      throw MdbValidationException(
-        'book.summary must be "summary.md", got "$summary"',
-        path: 'manifest.yaml',
-      );
-    }
-
+    final summary = _optionalString(raw, 'summary', context: 'book');
     final subtitle = _optionalString(raw, 'subtitle', context: 'book');
     final translator = _optionalStringList(raw, 'translator', context: 'book');
     final editor = _optionalStringList(raw, 'editor', context: 'book');

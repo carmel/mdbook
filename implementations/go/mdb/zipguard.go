@@ -1,4 +1,4 @@
-package zipguard
+package mdb
 
 import (
 	"bytes"
@@ -56,8 +56,8 @@ func ValidateEntryName(name string, allowDirTrailingSlash bool) error {
 		}
 	}
 
-	segments := strings.Split(trimmed, "/")
-	for _, seg := range segments {
+	segments := strings.SplitSeq(trimmed, "/")
+	for seg := range segments {
 		if seg == "" {
 			return errors.New("entry name contains empty path segment")
 		}

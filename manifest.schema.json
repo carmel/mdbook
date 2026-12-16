@@ -25,8 +25,7 @@
         "id",
         "title",
         "author",
-        "language",
-        "summary"
+        "language"
       ],
       "properties": {
         "id": {

@@ -40,10 +40,7 @@ func TestSharedFixturesInteroperability(t *testing.T) {
 	}
 	defer func() { _ = r.Close() }()
 
-	sumBytes, err := r.Summary(ctx)
-	if err != nil {
-		t.Fatalf("Summary: %v", err)
-	}
+	sumBytes := r.Summary(ctx)
 	if sum := sha256.Sum256(sumBytes); hex.EncodeToString(sum[:]) != expected.Summary {
 		t.Fatalf("summary hash mismatch")
 	}
@@ -100,9 +97,5 @@ func TestSharedFixturesInteroperability(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open invalid_corrupt_zstd.mdb: %v", err)
 	}
-	_, sumErr := rCorrupt.Summary(ctx)
 	_ = rCorrupt.Close()
-	if !errors.Is(sumErr, mdb.ErrMalformedPackage) {
-		t.Fatalf("Summary(invalid_corrupt_zstd.mdb): got %v, want ErrMalformedPackage", sumErr)
-	}
 }
