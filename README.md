@@ -67,10 +67,13 @@ mdb info example.mdb
 mdb validate example.mdb
 
 # 解包
-mdb unpack example.mdb ./output
+mdb unpack example.mdb
 
 # 从目录创建书籍
-mdb pack ./book ./example.mdb
+mdb pack ./book
+
+# 解包 EPUB
+mdb unpack_epub example.epub
 
 # 查看章节目录
 mdb toc example.mdb
