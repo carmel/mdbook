@@ -47,7 +47,6 @@ func openArchive(r io.ReaderAt, size int64, closer io.Closer, cfg readerConfig) 
 	var totalDeclared uint64
 
 	for _, f := range zr.File {
-		fmt.Println("ZIP entry:", f.Name)
 		if err := ValidateEntryName(f.Name, true); err != nil {
 			return nil, newError(ErrPathViolation, f.Name, "invalid ZIP entry name", err)
 		}

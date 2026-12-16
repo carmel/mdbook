@@ -2,10 +2,10 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/carmel/mdbook/implementations/go/mdb"
@@ -16,9 +16,9 @@ const usage = `MDB - Markdown Book Format CLI
 Usage:
   mdb info <file.mdb>              		Show book metadata
   mdb validate <file.mdb>          		Validate MDB package
-  mdb unpack <file.mdb> <outdir>  		Extract MDB package to directory
-  mdb pack <indir> <file.mdb>      		Create MDB package from directory
-  mdb unpack_epub <file.epub> <outdir>  Extract EPUB package to directory
+  mdb unpack <file.mdb> [outdir]   		Extract MDB package to directory
+  mdb pack <indir> [file.mdb]      		Create MDB package from directory
+  mdb unpack_epub <file.epub> [outdir]	Extract EPUB package to directory
   mdb toc <file.mdb>               		Show table of contents
 
 Options:
@@ -57,13 +57,8 @@ func main() {
 			fatal(err)
 		}
 	case "unpack_epub":
-		if len(os.Args[2:]) < 2 {
-			fatal(errors.New("usage: mdb unpack_epub <file.epub> <outdir>"))
-		}
-
-		if err := mdb.UnpackEpub(os.Args[2], os.Args[3]); err != nil {
-			fmt.Fprintln(os.Stderr, "conversion failed:", err)
-			os.Exit(1)
+		if err := mdb.UnpackEpub(os.Args[2:]); err != nil {
+			fatal(err)
 		}
 	case "-h", "--help", "help":
 		fmt.Print(usage)
@@ -205,12 +200,19 @@ func cmdValidate(args []string) error {
 
 // cmdUnpack extracts an MDB package to a directory
 func cmdUnpack(args []string) error {
-	if len(args) < 2 {
-		return fmt.Errorf("usage: mdb unpack <file.mdb> <outdir>")
+	if len(args) < 1 {
+		return fmt.Errorf("usage: mdb unpack <file.mdb> [outdir]")
 	}
 
 	mdbPath := args[0]
-	outDir := args[1]
+	outDir := ""
+	if len(args) > 1 {
+		outDir = args[1]
+	}
+
+	if outDir == "" {
+		outDir = strings.TrimSuffix(filepath.Base(mdbPath), filepath.Ext(mdbPath))
+	}
 
 	r, err := mdb.Open(mdbPath)
 	if err != nil {
@@ -326,12 +328,18 @@ func isChapterFile(manifest mdb.Manifest, path string) bool {
 
 // cmdPack creates an MDB package from a directory
 func cmdPack(args []string) error {
-	if len(args) < 2 {
-		return fmt.Errorf("usage: mdb pack <indir> <file.mdb>")
+	if len(args) < 1 {
+		return fmt.Errorf("usage: mdb pack <indir> [file.mdb]")
+	}
+	inDir := args[0]
+	mdbPath := ""
+	if len(args) > 1 {
+		mdbPath = args[1]
 	}
 
-	inDir := args[0]
-	mdbPath := args[1]
+	if mdbPath == "" {
+		mdbPath = inDir + ".mdb"
+	}
 
 	// Read manifest.yaml (or .yml)
 	var manifest mdb.Manifest

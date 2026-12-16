@@ -39,11 +39,24 @@ type Converter struct {
 	book       *epub.Epub
 	pkg        *epub.PackageDocument
 	opfDir     string
-	outputDir  string
+	outDir     string
 	imagePaths map[string]string
 }
 
-func UnpackEpub(input, output string) error {
+func UnpackEpub(args []string) error {
+	if len(args) < 1 {
+		return fmt.Errorf("usage: mdb unpack_epub <file.epub> [outdir]")
+	}
+
+	input := args[0]
+	out := ""
+	if len(args) > 1 {
+		out = args[1]
+	}
+	if out == "" {
+		out = strings.TrimSuffix(filepath.Base(input), filepath.Ext(input))
+	}
+
 	st, err := os.Stat(input)
 	if err != nil {
 		return fmt.Errorf("stat input: %w", err)
@@ -53,12 +66,12 @@ func UnpackEpub(input, output string) error {
 	}
 
 	if err := os.MkdirAll(
-		filepath.Join(output, "chapters"), 0755,
+		filepath.Join(out, "chapters"), 0755,
 	); err != nil {
 		return err
 	}
 	if err := os.MkdirAll(
-		filepath.Join(output, "assets"), 0755,
+		filepath.Join(out, "assets"), 0755,
 	); err != nil {
 		return err
 	}
@@ -87,7 +100,7 @@ func UnpackEpub(input, output string) error {
 		book:       book,
 		pkg:        pkg,
 		opfDir:     opfDir,
-		outputDir:  output,
+		outDir:     out,
 		imagePaths: make(map[string]string),
 	}
 
@@ -157,7 +170,7 @@ func UnpackEpub(input, output string) error {
 			return fmt.Errorf("convert cover: %w", err)
 		}
 
-		target := filepath.Join(output, "assets", "cover.jpg")
+		target := filepath.Join(out, "assets", "cover.jpg")
 		if err := os.WriteFile(target, jpegData, 0644); err != nil {
 			return err
 		}
@@ -214,7 +227,7 @@ func UnpackEpub(input, output string) error {
 		}
 
 		target := filepath.Join(
-			output, "chapters", filename,
+			out, "chapters", filename,
 		)
 
 		if err := os.WriteFile(
@@ -245,7 +258,7 @@ func UnpackEpub(input, output string) error {
 	}
 
 	if err := os.WriteFile(
-		filepath.Join(output, "summary.md"),
+		filepath.Join(out, "summary.md"),
 		[]byte(summary+"\n"),
 		0644,
 	); err != nil {
@@ -259,7 +272,7 @@ func UnpackEpub(input, output string) error {
 	}
 
 	if err := os.WriteFile(
-		filepath.Join(output, "manifest.yaml"),
+		filepath.Join(out, "manifest.yaml"),
 		data,
 		0644,
 	); err != nil {
@@ -389,7 +402,7 @@ func (c *Converter) extractImages(items []epub.Item) error {
 		relative := path.Join("assets", filename)
 
 		target := filepath.Join(
-			c.outputDir, filepath.FromSlash(relative),
+			c.outDir, filepath.FromSlash(relative),
 		)
 
 		if err := os.WriteFile(target, data, 0644); err != nil {
