@@ -15,7 +15,7 @@ const usage = `MDB - Markdown Book Format CLI
 Usage:
   mdb info <file.mdb>              Show book metadata
   mdb validate <file.mdb>          Validate MDB package
-  mdb extract <file.mdb> <outdir>  Extract MDB package to directory
+  mdb unpack <file.mdb> <outdir>  Extract MDB package to directory
   mdb pack <indir> <file.mdb>      Create MDB package from directory
   mdb toc <file.mdb>               Show table of contents
 
@@ -28,7 +28,7 @@ const version = "mdb-go 1.0.0"
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, usage)
+		// fmt.Fprintln(os.Stderr, usage)
 		os.Exit(1)
 	}
 
@@ -42,8 +42,8 @@ func main() {
 		if err := cmdValidate(os.Args[2:]); err != nil {
 			fatal(err)
 		}
-	case "extract":
-		if err := cmdExtract(os.Args[2:]); err != nil {
+	case "unpack":
+		if err := cmdUnpack(os.Args[2:]); err != nil {
 			fatal(err)
 		}
 	case "pack":
@@ -133,7 +133,9 @@ func cmdInfo(args []string) error {
 	if m.Book.Cover != "" {
 		fmt.Printf("Cover:       %s\n", m.Book.Cover)
 	}
-	fmt.Printf("Summary:     %s\n", m.Book.Summary)
+	if m.Book.Summary != "" {
+		fmt.Printf("Summary:     %s\n", m.Book.Summary)
+	}
 	fmt.Println()
 	fmt.Println("--- Content ---")
 	fmt.Printf("Encoding:    %s\n", m.Content.Encoding)
@@ -163,16 +165,6 @@ func cmdValidate(args []string) error {
 	// Validate manifest is already done during Open
 	fmt.Println("✓ Manifest structure valid")
 
-	// Verify summary exists and is valid UTF-8
-	summary, err := r.Summary(ctx)
-	if err != nil {
-		return fmt.Errorf("summary validation failed: %w", err)
-	}
-	if len(summary) == 0 {
-		return fmt.Errorf("summary is empty")
-	}
-	fmt.Printf("✓ Summary valid (%d bytes)\n", len(summary))
-
 	// Verify all chapters exist and are valid UTF-8
 	manifest := r.Manifest()
 	for idx, ch := range manifest.Content.Chapters {
@@ -200,10 +192,10 @@ func cmdValidate(args []string) error {
 	return nil
 }
 
-// cmdExtract extracts an MDB package to a directory
-func cmdExtract(args []string) error {
+// cmdUnpack extracts an MDB package to a directory
+func cmdUnpack(args []string) error {
 	if len(args) < 2 {
-		return fmt.Errorf("usage: mdb extract <file.mdb> <outdir>")
+		return fmt.Errorf("usage: mdb unpack <file.mdb> <outdir>")
 	}
 
 	mdbPath := args[0]
@@ -236,15 +228,14 @@ func cmdExtract(args []string) error {
 	fmt.Printf("Extracted: manifest.yaml\n")
 
 	// Extract summary
-	summary, err := r.Summary(ctx)
-	if err != nil {
-		return fmt.Errorf("failed to read summary: %w", err)
+	summary := r.Summary(ctx)
+	if summary != nil {
+		summaryPath := filepath.Join(outDir, manifest.Book.Summary)
+		if err := os.WriteFile(summaryPath, summary, 0644); err != nil {
+			return fmt.Errorf("failed to write summary: %w", err)
+		}
+		fmt.Printf("Extracted: %s\n", manifest.Book.Summary)
 	}
-	summaryPath := filepath.Join(outDir, manifest.Book.Summary)
-	if err := os.WriteFile(summaryPath, summary, 0644); err != nil {
-		return fmt.Errorf("failed to write summary: %w", err)
-	}
-	fmt.Printf("Extracted: %s\n", manifest.Book.Summary)
 
 	// Extract chapters
 	chaptersDir := filepath.Join(outDir, "chapters")
@@ -336,15 +327,17 @@ func cmdPack(args []string) error {
 	var manifestData []byte
 	var err error
 
-	manifestYAMLPath := filepath.Join(inDir, "manifest.yaml")
-	manifestYMLPath := filepath.Join(inDir, "manifest.yml")
-
-	if manifestData, err = os.ReadFile(manifestYAMLPath); err == nil {
-		fmt.Println("Using manifest.yaml")
-	} else if manifestData, err = os.ReadFile(manifestYMLPath); err == nil {
+	manifestPath := filepath.Join(inDir, "manifest.yaml")
+	manifestData, err = os.ReadFile(manifestPath)
+	if err != nil {
+		manifestPath = filepath.Join(inDir, "manifest.yml")
+		manifestData, err = os.ReadFile(manifestPath)
+		if err != nil {
+			return fmt.Errorf("manifest not found: need manifest.yaml or manifest.yml in %s", inDir)
+		}
 		fmt.Println("Using manifest.yml")
 	} else {
-		return fmt.Errorf("manifest not found: need manifest.yaml or manifest.yml in %s", inDir)
+		fmt.Println("Using manifest.yaml")
 	}
 
 	// Parse YAML manifest
@@ -367,18 +360,19 @@ func cmdPack(args []string) error {
 	}
 
 	// Add summary
-	summaryPath := filepath.Join(inDir, manifest.Book.Summary)
-	summaryFile, err := os.Open(summaryPath)
-	if err != nil {
-		return fmt.Errorf("failed to open summary: %w", err)
-	}
-	if err := w.SetSummary(summaryFile); err != nil {
+	if manifest.Book.Summary != "" {
+		summaryPath := filepath.Join(inDir, manifest.Book.Summary)
+		summaryFile, err := os.Open(summaryPath)
+		if err != nil {
+			return fmt.Errorf("failed to open summary: %w", err)
+		}
+		if err := w.SetSummary(summaryFile); err != nil {
+			summaryFile.Close()
+			return fmt.Errorf("failed to add summary: %w", err)
+		}
 		summaryFile.Close()
-		return fmt.Errorf("failed to add summary: %w", err)
+		fmt.Printf("Added: %s\n", manifest.Book.Summary)
 	}
-	summaryFile.Close()
-	fmt.Printf("Added: %s\n", manifest.Book.Summary)
-
 	// Add chapters
 	for _, ch := range manifest.Content.Chapters {
 		chapterPath := filepath.Join(inDir, ch.File)
