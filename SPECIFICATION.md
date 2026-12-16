@@ -33,7 +33,7 @@ book.mdb
 - `manifest.yaml`, `summary.md`, and `chapters/` are required.
   `assets/cover.jpg` is optional.
 - Zero-padded chapter filenames are recommended. Reading order is
-  defined only by each chapter's `index` in the manifest.
+  defined only by each chapter's index.
 - Resource references are package-relative paths.
 
 ## 3. Manifest
@@ -60,11 +60,9 @@ content:
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - index: 1
-      title: "Chapter One"
+    - title: "Chapter One"
       file: "chapters/0001.md"
-    - index: 2
-      title: "Chapter Two"
+    - title: "Chapter Two"
       file: "chapters/0002.md"
 ```
 
@@ -82,10 +80,8 @@ content:
 - `content.encoding`: required; exactly `UTF-8`.
 - `content.markdown`: required; exactly `GFM`.
 - `content.chapters`: required; at least one chapter.
-- Each chapter requires a unique `index` forming the sequence 1..N, a
-  unique non-empty `title`, and a unique `file`.
-- The number of chapters is the length of `content.chapters`. There is
-  no `chapter_count` field.
+- Each chapter requires a unique non-empty `title`, and a unique `file`.
+- The number of chapters is the length of `content.chapters`.
 
 Optional book metadata: `subtitle`, `translator`, `editor`, `publisher`,
 `category`, `tags`, `description`, `published_at`, `updated_at`,

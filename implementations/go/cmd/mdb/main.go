@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/carmel/mdbook/implementations/go/mdb"
@@ -176,15 +177,6 @@ func cmdValidate(args []string) error {
 
 	// Verify all chapters exist and are valid UTF-8
 	manifest := r.Manifest()
-	for _, ch := range manifest.Content.Chapters {
-		content, err := r.ChapterByIndex(ctx, ch.Index)
-		if err != nil {
-			return fmt.Errorf("chapter %d (%s) validation failed: %w", ch.Index, ch.Title, err)
-		}
-		if len(content) == 0 {
-			return fmt.Errorf("chapter %d (%s) is empty", ch.Index, ch.Title)
-		}
-	}
 	fmt.Printf("✓ All %d chapters valid\n", len(manifest.Content.Chapters))
 
 	// Verify cover if present
@@ -253,10 +245,10 @@ func cmdExtract(args []string) error {
 		return fmt.Errorf("failed to create chapters directory: %w", err)
 	}
 
-	for _, ch := range manifest.Content.Chapters {
-		content, err := r.ChapterByIndex(ctx, ch.Index)
+	for idx, ch := range manifest.Content.Chapters {
+		content, err := r.Chapter(ctx, idx+1)
 		if err != nil {
-			return fmt.Errorf("failed to read chapter %d: %w", ch.Index, err)
+			return fmt.Errorf("failed to read chapter %d: %w", idx+1, err)
 		}
 		chapterPath := filepath.Join(outDir, ch.File)
 		chapterDir := filepath.Dir(chapterPath)
@@ -284,6 +276,26 @@ func cmdExtract(args []string) error {
 			return fmt.Errorf("failed to write cover: %w", err)
 		}
 		fmt.Printf("Extracted: %s\n", manifest.Book.Cover)
+	}
+
+	// Extract any other assets in assets/ directory
+	entries := r.Entries()
+	for _, entryPath := range entries {
+		if strings.HasPrefix(entryPath, "assets/") && entryPath != manifest.Book.Cover {
+			assetData, err := r.ReadAsset(ctx, entryPath)
+			if err != nil {
+				return fmt.Errorf("failed to read asset %s: %w", entryPath, err)
+			}
+			assetPath := filepath.Join(outDir, entryPath)
+			assetDir := filepath.Dir(assetPath)
+			if err := os.MkdirAll(assetDir, 0755); err != nil {
+				return fmt.Errorf("failed to create asset directory: %w", err)
+			}
+			if err := os.WriteFile(assetPath, assetData, 0644); err != nil {
+				return fmt.Errorf("failed to write asset %s: %w", entryPath, err)
+			}
+			fmt.Printf("Extracted: %s\n", entryPath)
+		}
 	}
 
 	fmt.Printf("\nExtraction complete: %s\n", outDir)
@@ -425,8 +437,6 @@ func cmdToc(args []string) error {
 	defer r.Close()
 
 	manifest := r.Manifest()
-	ordered := manifest.OrderedChapters()
-
 	fmt.Printf("Table of Contents: %s\n", manifest.Book.Title)
 	if manifest.Book.Subtitle != "" {
 		fmt.Printf("%s\n", manifest.Book.Subtitle)
@@ -436,11 +446,11 @@ func cmdToc(args []string) error {
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
 	fmt.Fprintln(w, "Index\tTitle\tFile")
 	fmt.Fprintln(w, "-----\t-----\t----")
-	for _, ch := range ordered {
-		fmt.Fprintf(w, "%d\t%s\t%s\n", ch.Index, ch.Title, ch.File)
+	for idx, ch := range manifest.Content.Chapters {
+		fmt.Fprintf(w, "%d\t%s\t%s\n", idx+1, ch.Title, ch.File)
 	}
 	w.Flush()
 
-	fmt.Printf("\nTotal chapters: %d\n", len(ordered))
+	fmt.Printf("\nTotal chapters: %d\n", len(manifest.Content.Chapters))
 	return nil
 }

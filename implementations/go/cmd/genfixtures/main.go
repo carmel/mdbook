@@ -131,9 +131,9 @@ func main() {
 			Chapters: []mdb.Chapter{
 				// Deliberately place index 1 on file 0002.md and index 2 on 0001.md
 				// so reading order depends strictly on `index`.
-				{Index: 1, Title: "第一章", File: "chapters/0002.md"},
-				{Index: 2, Title: "第二章", File: "chapters/0001.md"},
-				{Index: 3, Title: "第三章（中文路径）", File: "chapters/第三章.md"},
+				{Title: "第一章", File: "chapters/0002.md"},
+				{Title: "第二章", File: "chapters/0001.md"},
+				{Title: "第三章（中文路径）", File: "chapters/第三章.md"},
 			},
 		},
 		Extensions: map[string]any{
@@ -188,7 +188,7 @@ func main() {
 			Encoding: "UTF-8",
 			Markdown: "GFM",
 			Chapters: []mdb.Chapter{
-				{Index: 1, Title: "Only Chapter", File: "chapters/0001.md"},
+				{Title: "Only Chapter", File: "chapters/0001.md"},
 			},
 		},
 	}
@@ -211,8 +211,7 @@ content:
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - index: 1
-      title: "One"
+    - title: "One"
       file: "chapters/0001.md"
 `
 

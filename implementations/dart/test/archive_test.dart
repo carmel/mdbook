@@ -19,8 +19,7 @@ content:
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - index: 1
-      title: "First"
+    - title: "First"
       file: "chapters/0001.md"
 ''';
 
@@ -46,8 +45,7 @@ void main() {
       final reader = await MdbReader.fromBytes(bytes);
       expect(reader.manifest.book.title, 'Archive Test');
       expect(await reader.readSummary(), '# Summary\n\nHello');
-      expect(await reader.readChapterByIndex(1), '# Chapter 1\n\nBody');
-      expect(await reader.readChapterByIndex(1), '# Chapter 1\n\nBody');
+      expect(await reader.readChapter(1), '# Chapter 1\n\nBody');
       await reader.validate(strict: true);
 
       reader.close();
@@ -103,7 +101,7 @@ void main() {
       });
       final reader = await MdbReader.fromBytes(invalidUtf8);
       await expectLater(
-        reader.readChapterByIndex(1),
+        reader.readChapter(1),
         throwsA(isA<MdbMalformedPackageException>()),
       );
       reader.close();

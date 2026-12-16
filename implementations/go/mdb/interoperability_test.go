@@ -50,9 +50,9 @@ func TestSharedFixturesInteroperability(t *testing.T) {
 
 	for idxStr, wantHash := range expected.Chapters {
 		idx, _ := strconv.Atoi(idxStr)
-		chBytes, err := r.ChapterByIndex(ctx, idx)
+		chBytes, err := r.Chapter(ctx, idx)
 		if err != nil {
-			t.Fatalf("ChapterByIndex(%d): %v", idx, err)
+			t.Fatalf("Chapter(%d): %v", idx, err)
 		}
 		if sum := sha256.Sum256(chBytes); hex.EncodeToString(sum[:]) != wantHash {
 			t.Fatalf("chapter index %d hash mismatch", idx)

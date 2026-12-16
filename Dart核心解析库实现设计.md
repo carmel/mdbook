@@ -11,7 +11,7 @@ Flutter。负责 ZIP 读取、YAML 解析、Manifest
 
 ## 2. 依赖
 
-``` yaml
+```yaml
 dependencies:
   archive: ^4.7.1
   yaml: ^3.1.3
@@ -28,7 +28,7 @@ Method 93 支持。
 
 ## 3. 建议目录
 
-``` text
+```text
 mdb_reader/
 ├── lib/
 │   ├── mdb_reader.dart
@@ -51,7 +51,7 @@ mdb_reader/
 
 ## 4. 公共 API 草案
 
-``` dart
+```dart
 class MdbReader {
   static Future<MdbReader> open(
     String path, {
@@ -66,8 +66,7 @@ class MdbReader {
   MdbManifest get manifest;
 
   Future<String> readSummary();
-  Future<String> readChapter(String chapterId);
-  Future<String> readChapterByIndex(int index);
+  Future<String> readChapter(int index);
   Future<Uint8List> readAsset(String packagePath);
 
   Future<void> validate();
@@ -89,33 +88,32 @@ API 草案中的 `fromBytes` 适用于小文件或测试；大型 MDB
     Tag、Anchor/Alias、多文档和非字符串键。若所用解析器不暴露节点信息，必须通过解析前检查或替代解析器实现这些约束，不能静默放宽规范。
 5.  将解析结果限制为 JSON-compatible
     类型：`Map<String, Object?>`、`List`、字符串、数字、布尔值和 null。
-6.  校验字段、固定值、UUID、BCP 47 语言标签、章节 ID、文件路径及连续
-    `index`。
+6.  校验字段、固定值、UUID、BCP 47 语言标签、章节 ID、文件路径。
 7.  检查 `summary.md` 和所有章节文件存在。
 8.  按需读取正文与资源，并在读取过程中执行大小限制。
 
 ## 6. ZIP Zstandard 处理
 
--   必须识别 ZIP Compression Method 93，并验证其真实解码行为。
--   必须支持 Stored。
--   Deflate 可作为可选兼容能力，不作为 MDB 1.0 必需项。
--   不得仅因库能解压普通 ZIP，就认定支持 MDB。
--   对 `archive` 的具体版本应建立固定测试样例：由 Go 端生成 Method 93 的
-    MDB，Dart 端读取并比对解压内容哈希。
--   若底层库将整个条目解压到内存，按 `MdbReadLimits`
-    限制单条目和总内存；大文件应考虑替换 ZIP
-    后端或实现基于文件偏移的条目读取。
+- 必须识别 ZIP Compression Method 93，并验证其真实解码行为。
+- 必须支持 Stored。
+- Deflate 可作为可选兼容能力，不作为 MDB 1.0 必需项。
+- 不得仅因库能解压普通 ZIP，就认定支持 MDB。
+- 对 `archive` 的具体版本应建立固定测试样例：由 Go 端生成 Method 93 的
+  MDB，Dart 端读取并比对解压内容哈希。
+- 若底层库将整个条目解压到内存，按 `MdbReadLimits`
+  限制单条目和总内存；大文件应考虑替换 ZIP
+  后端或实现基于文件偏移的条目读取。
 
 ## 7. 安全要求
 
--   禁止绝对路径、盘符、反斜杠、`.` / `..` 路径段及重复 ZIP entry。
--   拒绝符号链接和非普通文件条目。
--   限制 ZIP 条目数、Manifest
-    大小、章节数、单条目解压大小、总解压大小及压缩比。
--   图片交给上层解码前，应限制文件大小和解码像素总量。
--   不将 ZIP 条目直接解压到任意文件系统路径；优先以内存或受控缓存读取。
--   Markdown 原始 HTML 的安全清理由渲染层执行，但 Core
-    应保留来源和路径边界，不得把资源路径解析到包外。
+- 禁止绝对路径、盘符、反斜杠、`.` / `..` 路径段及重复 ZIP entry。
+- 拒绝符号链接和非普通文件条目。
+- 限制 ZIP 条目数、Manifest
+  大小、章节数、单条目解压大小、总解压大小及压缩比。
+- 图片交给上层解码前，应限制文件大小和解码像素总量。
+- 不将 ZIP 条目直接解压到任意文件系统路径；优先以内存或受控缓存读取。
+- Markdown 原始 HTML 的安全清理由渲染层执行，但 Core
+  应保留来源和路径边界，不得把资源路径解析到包外。
 
 ## 8. Flutter 集成建议
 

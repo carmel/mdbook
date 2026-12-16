@@ -84,9 +84,9 @@ func openFromReaderAt(ra io.ReaderAt, size int64, closer io.Closer, opts ...Read
 	if m.Book.Cover != "" && !arch.hasFile(m.Book.Cover) {
 		return nil, newError(ErrNotFound, m.Book.Cover, "declared cover asset is missing", nil)
 	}
-	for _, ch := range m.Content.Chapters {
+	for idx, ch := range m.Content.Chapters {
 		if !arch.hasFile(ch.File) {
-			return nil, newError(ErrNotFound, ch.File, fmt.Sprintf("declared chapter at index %d file is missing", ch.Index), nil)
+			return nil, newError(ErrNotFound, ch.File, fmt.Sprintf("declared chapter at index %d file is missing", idx+1), nil)
 		}
 	}
 
@@ -129,18 +129,22 @@ func (r *Reader) Summary(ctx context.Context) ([]byte, error) {
 	return r.readTextEntry(ctx, r.manifest.Book.Summary)
 }
 
-// ChapterByIndex reads and validates UTF-8 bytes of a chapter by its 1-based reading index.
-func (r *Reader) ChapterByIndex(ctx context.Context, index int) ([]byte, error) {
+// Chapter reads and validates UTF-8 bytes of a chapter by its 1-based reading index.
+func (r *Reader) Chapter(ctx context.Context, index int) ([]byte, error) {
 	r.mu.RLock()
 	if r.closed {
 		r.mu.RUnlock()
 		return nil, ErrClosed
 	}
-	ch, ok := r.manifest.ChapterByIndex(index)
-	r.mu.RUnlock()
-	if !ok {
+
+	if index < 1 || index > len(r.manifest.Content.Chapters) {
+		r.mu.RUnlock()
 		return nil, newError(ErrNotFound, fmt.Sprintf("index:%d", index), "chapter index not found in manifest", nil)
 	}
+
+	ch := r.manifest.Content.Chapters[index-1]
+	r.mu.RUnlock()
+
 	return r.readTextEntry(ctx, ch.File)
 }
 

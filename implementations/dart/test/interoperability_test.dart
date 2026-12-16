@@ -47,14 +47,14 @@ void main() {
         expect(_sha256Utf8(summary), expectedJson['summary_sha256']);
 
         // Verify reading order is strictly defined by `index`, not ZIP filename/order.
-        final chByIndex1 = await reader.readChapterByIndex(1);
+        final chByIndex1 = await reader.readChapter(1);
         expect(_sha256Utf8(chByIndex1), expectedChapters['1']);
 
-        final chByIndex2 = await reader.readChapterByIndex(2);
+        final chByIndex2 = await reader.readChapter(2);
         expect(_sha256Utf8(chByIndex2), expectedChapters['2']);
 
         // Non-ASCII chapter filename.
-        final chByIndex3 = await reader.readChapterByIndex(3);
+        final chByIndex3 = await reader.readChapter(3);
         expect(_sha256Utf8(chByIndex3), expectedChapters['3']);
 
         // Verify asset hashes (both Stored and Method 93).
@@ -74,8 +74,7 @@ void main() {
       final reader = await MdbReader.open(_fixturePath('minimal_book.mdb'));
       try {
         expect(reader.manifest.book.title, 'Minimal Book');
-        expect(reader.manifest.orderedChapters.length, 1);
-        expect(await reader.readChapterByIndex(1), '# Only Chapter\n');
+        expect(await reader.readChapter(1), '# Only Chapter\n');
         await reader.validate(strict: true);
       } finally {
         reader.close();

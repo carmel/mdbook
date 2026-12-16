@@ -17,8 +17,7 @@ content:
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - index: 1
-      title: "第一章"
+    - title: "第一章"
       file: "chapters/0001.md"
 ''';
 

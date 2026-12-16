@@ -8,25 +8,25 @@ checksums. Markdown rendering and reader UI are out of scope.
 
 ## 2. Dependencies
 
--   ZIP: choose an implementation that explicitly supports ZIP
-    Method 93. Go's standard `archive/zip` does not provide complete
-    Zstandard Method 93 read/write support by itself.
--   Zstandard: use a maintained implementation interoperable with ZIP
-    Method 93.
--   YAML: `gopkg.in/yaml.v3`; inspect YAML nodes for duplicate keys,
-    tags, anchors/aliases, and document count.
--   Markdown rendering, if needed: `github.com/yuin/goldmark` with GFM
-    extensions.
--   BCP 47: `golang.org/x/text/language`.
--   JSON Schema: validate the JSON-compatible model produced from YAML
-    using a Draft 2020-12 validator.
+- ZIP: choose an implementation that explicitly supports ZIP
+  Method 93. Go's standard `archive/zip` does not provide complete
+  Zstandard Method 93 read/write support by itself.
+- Zstandard: use a maintained implementation interoperable with ZIP
+  Method 93.
+- YAML: `gopkg.in/yaml.v3`; inspect YAML nodes for duplicate keys,
+  tags, anchors/aliases, and document count.
+- Markdown rendering, if needed: `github.com/yuin/goldmark` with GFM
+  extensions.
+- BCP 47: `golang.org/x/text/language`.
+- JSON Schema: validate the JSON-compatible model produced from YAML
+  using a Draft 2020-12 validator.
 
 Select ZIP dependencies based on actual Method 93 interoperability
 tests, not merely generic Zstandard support.
 
 ## 3. Package layout
 
-``` text
+```text
 mdb/
 ├── manifest.go
 ├── yaml.go
@@ -45,7 +45,7 @@ mdb/
 
 ## 4. Public API
 
-``` go
+```go
 type Reader struct { /* unexported */ }
 type Writer struct { /* unexported */ }
 
@@ -54,8 +54,7 @@ func OpenReaderAt(r io.ReaderAt, size int64, opts ...ReaderOption) (*Reader, err
 
 func (r *Reader) Manifest() Manifest
 func (r *Reader) Summary(ctx context.Context) ([]byte, error)
-func (r *Reader) Chapter(ctx context.Context, id string) ([]byte, error)
-func (r *Reader) ChapterByIndex(ctx context.Context, index int) ([]byte, error)
+func (r *Reader) Chapter(ctx context.Context, index int) ([]byte, error)
 func (r *Reader) OpenAsset(ctx context.Context, name string) (io.ReadCloser, error)
 func (r *Reader) Validate(ctx context.Context, mode ValidationMode) []Diagnostic
 func (r *Reader) Close() error
@@ -94,17 +93,17 @@ func (w *Writer) Build(ctx context.Context) error
 
 ## 7. Implementation requirements
 
--   Verify Method 93 interoperability with the Dart `archive`
-    implementation.
--   Use bounded reads; avoid unbounded `ReadAll`.
--   Validate ZIP names using POSIX path semantics, independent of the
-    host OS.
--   Reject duplicate entries, symbolic links, and traversal paths.
--   `Reader.Close` must release underlying resources.
--   `Manifest()` should not expose mutable internal state; return a deep
-    copy if necessary.
--   Provide typed errors for malformed packages, unsupported versions,
-    validation failures, resource limits, and unsupported compression.
+- Verify Method 93 interoperability with the Dart `archive`
+  implementation.
+- Use bounded reads; avoid unbounded `ReadAll`.
+- Validate ZIP names using POSIX path semantics, independent of the
+  host OS.
+- Reject duplicate entries, symbolic links, and traversal paths.
+- `Reader.Close` must release underlying resources.
+- `Manifest()` should not expose mutable internal state; return a deep
+  copy if necessary.
+- Provide typed errors for malformed packages, unsupported versions,
+  validation failures, resource limits, and unsupported compression.
 
 ## 8. Tests
 

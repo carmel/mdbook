@@ -148,7 +148,6 @@ func ValidateManifest(m Manifest, limits Limits) error {
 	}
 
 	seenFiles := make(map[string]struct{}, n)
-	seenIndices := make([]bool, n+1)
 
 	for i, ch := range m.Content.Chapters {
 		if strings.TrimSpace(ch.Title) == "" {
@@ -161,14 +160,6 @@ func ValidateManifest(m Manifest, limits Limits) error {
 			return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("duplicate chapter file %q", ch.File), nil)
 		}
 		seenFiles[ch.File] = struct{}{}
-
-		if ch.Index < 1 || ch.Index > n {
-			return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("chapter at position %d has index %d out of contiguous range 1..%d", i, ch.Index, n), nil)
-		}
-		if seenIndices[ch.Index] {
-			return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("duplicate chapter index %d", ch.Index), nil)
-		}
-		seenIndices[ch.Index] = true
 	}
 
 	return nil
@@ -293,18 +284,13 @@ func decodeContentMetadata(raw map[string]any) (ContentMetadata, error) {
 		if !ok {
 			return ContentMetadata{}, newError(ErrValidation, "manifest.yaml", fmt.Sprintf("chapters[%d] must be an object", i), nil)
 		}
-		idx, ok := toExactInt(cm["index"])
-		if !ok {
-			return ContentMetadata{}, newError(ErrValidation, "manifest.yaml", fmt.Sprintf("chapters[%d].index must be an integer", i), nil)
-		}
 		ch := Chapter{
-			Index: idx,
 			Title: asString(cm["title"]),
 			File:  asString(cm["file"]),
 		}
 		for k, v := range cm {
 			switch k {
-			case "index", "title", "file":
+			case "title", "file":
 			default:
 				if ch.Extensions == nil {
 					ch.Extensions = make(map[string]any)

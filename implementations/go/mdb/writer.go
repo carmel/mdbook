@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
 	"sort"
 	"unicode/utf8"
 
@@ -96,11 +97,7 @@ func (w *Writer) AddChapter(chapter Chapter, src io.Reader) error {
 	if _, dup := w.chapters[chapter.File]; dup {
 		return newError(ErrValidation, chapter.File, "duplicate chapter file path", nil)
 	}
-	for _, existing := range w.chapters {
-		if existing.chapter.Index == chapter.Index {
-			return newError(ErrValidation, chapter.File, fmt.Sprintf("duplicate chapter index %d", chapter.Index), nil)
-		}
-	}
+
 	data, err := io.ReadAll(src)
 	if err != nil {
 		return newError(ErrMalformedPackage, chapter.File, "failed reading chapter content", err)
@@ -160,27 +157,19 @@ func (w *Writer) Build(ctx context.Context) error {
 
 	m := w.manifest.Clone()
 	if len(m.Content.Chapters) == 0 {
-		// Derive manifest chapters from AddChapter calls sorted by Index.
-		chapters := make([]Chapter, len(w.chapterList))
-		for i, ch := range w.chapterList {
-			chapters[i] = ch.Clone()
-		}
-		sort.Slice(chapters, func(i, j int) bool {
-			return chapters[i].Index < chapters[j].Index
-		})
-		m.Content.Chapters = chapters
+		m.Content.Chapters = slices.Clone(w.chapterList)
 	} else {
 		// Verify 1:1 correspondence between declared manifest chapters and added chapter streams.
 		if len(m.Content.Chapters) != len(w.chapters) {
 			return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("manifest declares %d chapters, but %d were added", len(m.Content.Chapters), len(w.chapters)), nil)
 		}
-		for _, declared := range m.Content.Chapters {
+		for idx, declared := range m.Content.Chapters {
 			staged, ok := w.chapters[declared.File]
 			if !ok {
-				return newError(ErrValidation, declared.File, fmt.Sprintf("declared chapter at index %d has no content added", declared.Index), nil)
+				return newError(ErrValidation, declared.File, fmt.Sprintf("declared chapter at index %d has no content added", idx+1), nil)
 			}
-			if staged.chapter.Index != declared.Index || staged.chapter.Title != declared.Title {
-				return newError(ErrValidation, declared.File, fmt.Sprintf("added chapter metadata does not match manifest entry at index %d", declared.Index), nil)
+			if staged.chapter.Title != declared.Title {
+				return newError(ErrValidation, declared.File, fmt.Sprintf("added chapter metadata does not match manifest entry at index %d", idx+1), nil)
 			}
 		}
 	}

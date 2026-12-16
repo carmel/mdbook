@@ -93,10 +93,13 @@ class MdbReader {
           path: cover,
         );
       }
-      for (final ch in manifest.content.chapters) {
+
+      final chapters = manifest.content.chapters;
+      for (var i = 0; i < chapters.length; i++) {
+        final ch = chapters[i];
         if (!archive.hasFile(ch.file)) {
           throw MdbNotFoundException(
-            'Declared chapter at index ${ch.index} file is missing',
+            'Declared chapter at index ${i + 1} file is missing',
             path: ch.file,
           );
         }
@@ -142,9 +145,9 @@ class MdbReader {
   }
 
   /// Reads and decodes a chapter by its 1-based reading `index` as UTF-8 text.
-  Future<String> readChapterByIndex(int index) async {
+  Future<String> readChapter(int index) async {
     _ensureOpen();
-    final ch = _manifest.chapterByIndex(index);
+    final ch = _manifest.chapter(index);
     if (ch == null) {
       throw MdbNotFoundException(
         'Chapter index not found in manifest',

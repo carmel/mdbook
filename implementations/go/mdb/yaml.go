@@ -246,7 +246,6 @@ func contentToMap(c ContentMetadata) map[string]any {
 	for i, ch := range c.Chapters {
 		cm := make(map[string]any)
 		maps.Copy(cm, ch.Extensions)
-		cm["index"] = ch.Index
 		cm["title"] = ch.Title
 		cm["file"] = ch.File
 		chapters[i] = cm
@@ -327,23 +326,22 @@ var preferredKeyOrder = map[string]int{
 	"book":         3,
 	"content":      4,
 	"id":           10,
-	"index":        11,
-	"title":        12,
-	"subtitle":     13,
-	"author":       14,
-	"translator":   15,
-	"editor":       16,
-	"publisher":    17,
-	"language":     18,
-	"cover":        19,
-	"summary":      20,
-	"category":     21,
-	"tags":         22,
-	"description":  23,
-	"published_at": 24,
-	"updated_at":   25,
-	"license":      26,
-	"rights":       27,
+	"title":        11,
+	"subtitle":     12,
+	"author":       13,
+	"translator":   14,
+	"editor":       15,
+	"publisher":    16,
+	"language":     17,
+	"cover":        18,
+	"summary":      19,
+	"category":     20,
+	"tags":         21,
+	"description":  22,
+	"published_at": 23,
+	"updated_at":   24,
+	"license":      25,
+	"rights":       26,
 	"encoding":     30,
 	"markdown":     31,
 	"file":         32,

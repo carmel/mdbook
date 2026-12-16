@@ -33,7 +33,6 @@ func sampleMinimalManifest() mdb.Manifest {
 			Markdown: "GFM",
 			Chapters: []mdb.Chapter{
 				{
-					Index: 1,
 					Title: "第一章",
 					File:  "chapters/0001.md",
 				},
@@ -93,8 +92,8 @@ func buildTestBookBytes(t *testing.T, opts ...mdb.WriterOption) []byte {
 		"org.example.custom": map[string]any{"series": "MDB"},
 	}
 	m.Content.Chapters = []mdb.Chapter{
-		{Index: 2, Title: "第二章", File: "chapters/0002.md"},
-		{Index: 1, Title: "第一章", File: "chapters/0001.md"},
+		{Title: "第一章", File: "chapters/0001.md"},
+		{Title: "第二章", File: "chapters/0002.md"},
 	}
 
 	if err := w.SetManifest(m); err != nil {
@@ -103,11 +102,11 @@ func buildTestBookBytes(t *testing.T, opts ...mdb.WriterOption) []byte {
 	if err := w.SetSummary(strings.NewReader("# 简介\n\n这是一本测试书。")); err != nil {
 		t.Fatalf("SetSummary: %v", err)
 	}
-	if err := w.AddChapter(m.Content.Chapters[0], strings.NewReader("# 第二章\n\n内容二。")); err != nil {
-		t.Fatalf("AddChapter 2: %v", err)
-	}
-	if err := w.AddChapter(m.Content.Chapters[1], strings.NewReader("# 第一章\n\n内容一。\n\n![封面](../assets/cover.jpg)")); err != nil {
+	if err := w.AddChapter(m.Content.Chapters[0], strings.NewReader("# 第一章\n\n内容一。\n\n![封面](../assets/cover.jpg)")); err != nil {
 		t.Fatalf("AddChapter 1: %v", err)
+	}
+	if err := w.AddChapter(m.Content.Chapters[1], strings.NewReader("# 第二章\n\n内容二。")); err != nil {
+		t.Fatalf("AddChapter 2: %v", err)
 	}
 	if err := w.AddAsset("assets/cover.jpg", bytes.NewReader(makeMinimalJPEG(640, 480))); err != nil {
 		t.Fatalf("AddAsset cover: %v", err)
@@ -191,17 +190,17 @@ func TestWriteReadRoundTripAndCompression(t *testing.T) {
 		t.Fatalf("unexpected summary: %q", summary)
 	}
 
-	ch1, err := r.ChapterByIndex(ctx, 1)
+	ch1, err := r.Chapter(ctx, 1)
 	if err != nil {
-		t.Fatalf("ChapterByIndex(1): %v", err)
+		t.Fatalf("Chapter(1): %v", err)
 	}
 	if !strings.Contains(string(ch1), "第一章") {
 		t.Fatalf("unexpected ch1: %q", ch1)
 	}
 
-	ch2, err := r.ChapterByIndex(ctx, 2)
+	ch2, err := r.Chapter(ctx, 2)
 	if err != nil {
-		t.Fatalf("ChapterByIndex(2): %v", err)
+		t.Fatalf("Chapter(2): %v", err)
 	}
 	if !strings.Contains(string(ch2), "第二章") {
 		t.Fatalf("unexpected ch2: %q", ch2)
@@ -229,7 +228,7 @@ func TestOpenFileAndNonASCIIEntries(t *testing.T) {
 	w := mdb.NewWriter(&buf)
 	m := sampleMinimalManifest()
 	m.Content.Chapters = []mdb.Chapter{
-		{Index: 1, Title: "第一章·序幕", File: "chapters/第一章.md"},
+		{Title: "第一章·序幕", File: "chapters/第一章.md"},
 	}
 	_ = w.SetManifest(m)
 	_ = w.SetSummary(strings.NewReader("摘要内容"))
@@ -248,9 +247,9 @@ func TestOpenFileAndNonASCIIEntries(t *testing.T) {
 	}
 	defer func() { _ = r.Close() }()
 
-	data, err := r.ChapterByIndex(context.Background(), 1)
+	data, err := r.Chapter(context.Background(), 1)
 	if err != nil || string(data) != "# 序幕\n\n你好世界" {
-		t.Fatalf("ChapterByIndex: %q, err=%v", data, err)
+		t.Fatalf("Chapter: %q, err=%v", data, err)
 	}
 	img, err := r.ReadAsset(context.Background(), "assets/插图-1.png")
 	if err != nil {
@@ -309,8 +308,7 @@ content:
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - index: 1
-      title: "One"
+    - title: "One"
       file: "chapters/0001.md"
 `
 
@@ -591,11 +589,6 @@ func TestManifestSemanticErrors(t *testing.T) {
 			wantErr: mdb.ErrValidation,
 		},
 		{
-			name:    "non-contiguous chapter index",
-			yaml:    strings.Replace(validManifestYAML, `index: 1`, `index: 2`, 1),
-			wantErr: mdb.ErrValidation,
-		},
-		{
 			name:    "invalid calendar date",
 			yaml:    strings.Replace(validManifestYAML, `  summary: "summary.md"`, "  summary: \"summary.md\"\n  published_at: \"2026-02-30\"", 1),
 			wantErr: mdb.ErrValidation,
@@ -683,7 +676,7 @@ func TestCorruptEntryAndTamperedChecksumAndCancellation(t *testing.T) {
 	}
 	canceledCtx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if _, err := r.ChapterByIndex(canceledCtx, 1); !errors.Is(err, context.Canceled) {
+	if _, err := r.Chapter(canceledCtx, 1); !errors.Is(err, context.Canceled) {
 		t.Fatalf("expected context.Canceled, got %v", err)
 	}
 	_ = r.Close()

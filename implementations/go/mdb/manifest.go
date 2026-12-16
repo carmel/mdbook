@@ -2,7 +2,6 @@ package mdb
 
 import (
 	"slices"
-	"sort"
 )
 
 // Manifest represents the parsed and validated manifest.yaml of an MDB 1.0 package.
@@ -46,7 +45,6 @@ type ContentMetadata struct {
 
 // Chapter describes a single chapter entry in content.chapters.
 type Chapter struct {
-	Index      int            `json:"index" yaml:"index"`
 	Title      string         `json:"title" yaml:"title"`
 	File       string         `json:"file" yaml:"file"`
 	Extensions map[string]any `json:"-" yaml:"-"`
@@ -91,28 +89,6 @@ func (ch Chapter) Clone() Chapter {
 	out := ch
 	out.Extensions = cloneAnyMap(ch.Extensions)
 	return out
-}
-
-// OrderedChapters returns a copy of Chapters sorted by ascending Index.
-func (m Manifest) OrderedChapters() []Chapter {
-	chapters := make([]Chapter, len(m.Content.Chapters))
-	for i, ch := range m.Content.Chapters {
-		chapters[i] = ch.Clone()
-	}
-	sort.Slice(chapters, func(i, j int) bool {
-		return chapters[i].Index < chapters[j].Index
-	})
-	return chapters
-}
-
-// ChapterByIndex looks up a chapter by its 1-based reading index.
-func (m Manifest) ChapterByIndex(index int) (Chapter, bool) {
-	for _, ch := range m.Content.Chapters {
-		if ch.Index == index {
-			return ch.Clone(), true
-		}
-	}
-	return Chapter{}, false
 }
 
 func cloneAnyMap(src map[string]any) map[string]any {

@@ -1,12 +1,10 @@
 /// Represents a single chapter entry in `content.chapters`.
 class MdbChapter {
-  final int index;
   final String title;
   final String file;
   final Map<String, Object?> extensions;
 
   MdbChapter({
-    required this.index,
     required this.title,
     required this.file,
     Map<String, Object?> extensions = const {},

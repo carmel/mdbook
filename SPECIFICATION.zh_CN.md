@@ -30,8 +30,6 @@ book.mdb
 - ZIP 根目录直接包含上述条目，不得再套一层书名目录。
 - `manifest.yaml`、`summary.md`、`chapters/`
   为必需项；`assets/cover.jpg` 为可选项。
-- 章节文件名建议使用四位数字补零；阅读顺序只由 Manifest 中的 `index`
-  决定。
 - 资源引用使用包内相对路径。
 
 ## 3. Manifest
@@ -58,11 +56,9 @@ content:
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - index: 1
-      title: "第一章"
+    - title: "第一章"
       file: "chapters/0001.md"
-    - index: 2
-      title: "第二章"
+    - title: "第二章"
       file: "chapters/0002.md"
 ```
 
@@ -79,8 +75,7 @@ content:
 - `content.encoding`：必需，固定为 `UTF-8`。
 - `content.markdown`：必需，固定为 `GFM`。
 - `content.chapters`：必需，至少一个章节。
-- 章节对象必须包含唯一的从 1 开始连续递增的 `index`、非空的唯一
-  `title` 和唯一的 `file`。
+- 章节对象必须包含非空的唯一`title` 和唯一的 `file`。
 - 章节数组长度即章节总数；不定义 `chapter_count`。
 
 可选书籍元数据：`subtitle`、`translator`、`editor`、`publisher`、`category`、`tags`、`description`、`published_at`、`updated_at`、`license`、`rights`。人员字段采用字符串数组；日期使用

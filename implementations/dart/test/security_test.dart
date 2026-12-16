@@ -20,8 +20,7 @@ content:
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - index: 1
-      title: "First"
+    - title: "First"
       file: "chapters/0001.md"
 ''';
 

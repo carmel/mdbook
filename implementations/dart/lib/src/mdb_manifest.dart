@@ -86,17 +86,11 @@ class MdbManifest {
           deepFreezeValue(extensions) as Map<String, Object?>,
         );
 
-  /// Chapters sorted in ascending reading order (`index` 1..N).
-  List<MdbChapter> get orderedChapters {
-    final sorted = List<MdbChapter>.from(content.chapters)..sort((a, b) => a.index.compareTo(b.index));
-    return List<MdbChapter>.unmodifiable(sorted);
-  }
-
   /// Looks up a chapter by its 1-based reading `index`, or returns `null`.
-  MdbChapter? chapterByIndex(int index) {
-    for (final ch in content.chapters) {
-      if (ch.index == index) return ch;
+  MdbChapter? chapter(int index) {
+    if (index < 1 || index > content.chapters.length) {
+      throw RangeError.range(index, 1, content.chapters.length, 'index');
     }
-    return null;
+    return content.chapters[index - 1];
   }
 }
