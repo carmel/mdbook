@@ -71,7 +71,7 @@ func (w *Writer) Build(ctx context.Context) error
 
 1.  Read the ZIP central directory; validate entry count, names,
     duplicates, and compression methods.
-2.  Require exactly one root `manifest.yaml`; reject `manifest.json`.
+2.  Require exactly one root `manifest.yaml`.
 3.  Read the manifest with a strict decompressed-size limit; parse YAML
     nodes and enforce the restricted profile.
 4.  Convert to a JSON-compatible model; perform schema and MDB semantic

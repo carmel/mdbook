@@ -132,18 +132,16 @@ func (r *Reader) Summary(ctx context.Context) ([]byte, error) {
 // Chapter reads and validates UTF-8 bytes of a chapter by its 1-based reading index.
 func (r *Reader) Chapter(ctx context.Context, index int) ([]byte, error) {
 	r.mu.RLock()
+	defer r.mu.RUnlock()
 	if r.closed {
-		r.mu.RUnlock()
 		return nil, ErrClosed
 	}
 
 	if index < 1 || index > len(r.manifest.Content.Chapters) {
-		r.mu.RUnlock()
 		return nil, newError(ErrNotFound, fmt.Sprintf("index:%d", index), "chapter index not found in manifest", nil)
 	}
 
 	ch := r.manifest.Content.Chapters[index-1]
-	r.mu.RUnlock()
 
 	return r.readTextEntry(ctx, ch.File)
 }

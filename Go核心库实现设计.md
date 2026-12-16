@@ -66,7 +66,7 @@ func (w *Writer) Build(ctx context.Context) error
 ## 5. 读取流程
 
 1.  打开 ZIP 中央目录并检查条目数量、名称、重复项及压缩方法。
-2.  要求根目录存在且仅存在一个 `manifest.yaml`；拒绝 `manifest.json`。
+2.  要求根目录存在且仅存在一个 `manifest.yaml`。
 3.  读取 Manifest 时限制解压大小；解析 YAML Node 并执行受限语法检查。
 4.  转换为 JSON-compatible 数据，执行 Schema 校验及 MDB 语义校验。
 5.  验证章节文件存在、路径唯一。

@@ -320,25 +320,6 @@ func TestSecurityAndZIPRejections(t *testing.T) {
 		opts    []mdb.ReaderOption
 	}{
 		{
-			name: "manifest.json rejected",
-			build: func(t *testing.T) []byte {
-				return makeRawZIP(t, []struct {
-					name    string
-					content []byte
-					method  uint16
-					flags   uint16
-					extAttr uint32
-					creator uint16
-				}{
-					{name: "manifest.yaml", content: []byte(validManifestYAML), method: 0},
-					{name: "manifest.json", content: []byte(`{}`), method: 0},
-					{name: "summary.md", content: []byte("sum"), method: 0},
-					{name: "chapters/0001.md", content: []byte("ch1"), method: 0},
-				})
-			},
-			wantErr: mdb.ErrMalformedPackage,
-		},
-		{
 			name: "duplicate ZIP entry rejected",
 			build: func(t *testing.T) []byte {
 				return makeRawZIP(t, []struct {

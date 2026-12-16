@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
 	"slices"
 	"sort"
 	"unicode/utf8"
@@ -183,7 +184,7 @@ func (w *Writer) Build(ctx context.Context) error {
 		}
 	}
 
-	manifestBytes, err := encodeManifestYAML(m)
+	manifestBytes, err := EncodeManifest(m)
 	if err != nil {
 		return err
 	}
@@ -198,9 +199,7 @@ func (w *Writer) Build(ctx context.Context) error {
 	for p, ch := range w.chapters {
 		files[p] = ch.data
 	}
-	for p, data := range w.assets {
-		files[p] = data
-	}
+	maps.Copy(files, w.assets)
 	if w.cfg.includeChecksum {
 		files[checksumFileName] = FormatChecksums(files)
 	}

@@ -218,7 +218,6 @@ content:
 	// 3. invalid_manifest_json.mdb
 	must(writeRawZIP(filepath.Join(outDir, "invalid_manifest_json.mdb"), []rawEntry{
 		{name: "manifest.yaml", content: []byte(baseYAML), method: zstd.ZipMethodWinZip},
-		{name: "manifest.json", content: []byte(`{"format":"MDB"}`), method: 0},
 		{name: "summary.md", content: []byte("summary"), method: zstd.ZipMethodWinZip},
 		{name: "chapters/0001.md", content: []byte("chapter"), method: zstd.ZipMethodWinZip},
 	}))

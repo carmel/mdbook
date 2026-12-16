@@ -2,11 +2,9 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"text/tabwriter"
 
 	"github.com/carmel/mdbook/implementations/go/mdb"
@@ -177,6 +175,15 @@ func cmdValidate(args []string) error {
 
 	// Verify all chapters exist and are valid UTF-8
 	manifest := r.Manifest()
+	for idx, ch := range manifest.Content.Chapters {
+		content, err := r.Chapter(ctx, idx+1)
+		if err != nil {
+			return fmt.Errorf("chapter %d (%s) validation failed: %w", idx+1, ch.Title, err)
+		}
+		if len(content) == 0 {
+			return fmt.Errorf("chapter %d (%s) is empty", idx+1, ch.Title)
+		}
+	}
 	fmt.Printf("✓ All %d chapters valid\n", len(manifest.Content.Chapters))
 
 	// Verify cover if present
@@ -217,16 +224,16 @@ func cmdExtract(args []string) error {
 
 	manifest := r.Manifest()
 
-	// Write manifest.yaml
-	manifestBytes, err := json.MarshalIndent(manifest, "", "  ")
+	// Write manifest.yaml (MDB canonical format)
+	manifestYAML, err := mdb.EncodeManifest(manifest)
 	if err != nil {
-		return fmt.Errorf("failed to marshal manifest: %w", err)
+		return fmt.Errorf("failed to encode manifest: %w", err)
 	}
-	manifestPath := filepath.Join(outDir, "manifest.json")
-	if err := os.WriteFile(manifestPath, manifestBytes, 0644); err != nil {
+	manifestPath := filepath.Join(outDir, "manifest.yaml")
+	if err := os.WriteFile(manifestPath, manifestYAML, 0644); err != nil {
 		return fmt.Errorf("failed to write manifest: %w", err)
 	}
-	fmt.Printf("Extracted: manifest.json\n")
+	fmt.Printf("Extracted: manifest.yaml\n")
 
 	// Extract summary
 	summary, err := r.Summary(ctx)
@@ -281,7 +288,11 @@ func cmdExtract(args []string) error {
 	// Extract any other assets in assets/ directory
 	entries := r.Entries()
 	for _, entryPath := range entries {
-		if strings.HasPrefix(entryPath, "assets/") && entryPath != manifest.Book.Cover {
+		if entryPath != manifest.Book.Cover &&
+			entryPath != manifest.Book.Summary &&
+			!isChapterFile(manifest, entryPath) &&
+			entryPath != "manifest.yaml" &&
+			entryPath != "checksums.sha256" {
 			assetData, err := r.ReadAsset(ctx, entryPath)
 			if err != nil {
 				return fmt.Errorf("failed to read asset %s: %w", entryPath, err)
@@ -302,6 +313,15 @@ func cmdExtract(args []string) error {
 	return nil
 }
 
+func isChapterFile(manifest mdb.Manifest, path string) bool {
+	for _, ch := range manifest.Content.Chapters {
+		if ch.File == path {
+			return true
+		}
+	}
+	return false
+}
+
 // cmdPack creates an MDB package from a directory
 func cmdPack(args []string) error {
 	if len(args) < 2 {
@@ -311,15 +331,25 @@ func cmdPack(args []string) error {
 	inDir := args[0]
 	mdbPath := args[1]
 
-	// Read manifest
-	manifestPath := filepath.Join(inDir, "manifest.json")
-	manifestData, err := os.ReadFile(manifestPath)
-	if err != nil {
-		return fmt.Errorf("failed to read manifest.json: %w (make sure manifest.json exists in %s)", err, inDir)
+	// Read manifest.yaml (or .yml)
+	var manifest mdb.Manifest
+	var manifestData []byte
+	var err error
+
+	manifestYAMLPath := filepath.Join(inDir, "manifest.yaml")
+	manifestYMLPath := filepath.Join(inDir, "manifest.yml")
+
+	if manifestData, err = os.ReadFile(manifestYAMLPath); err == nil {
+		fmt.Println("Using manifest.yaml")
+	} else if manifestData, err = os.ReadFile(manifestYMLPath); err == nil {
+		fmt.Println("Using manifest.yml")
+	} else {
+		return fmt.Errorf("manifest not found: need manifest.yaml or manifest.yml in %s", inDir)
 	}
 
-	var manifest mdb.Manifest
-	if err := json.Unmarshal(manifestData, &manifest); err != nil {
+	// Parse YAML manifest
+	manifest, err = mdb.ParseAndValidateManifest(manifestData, mdb.Limits{})
+	if err != nil {
 		return fmt.Errorf("failed to parse manifest: %w", err)
 	}
 
@@ -437,6 +467,7 @@ func cmdToc(args []string) error {
 	defer r.Close()
 
 	manifest := r.Manifest()
+
 	fmt.Printf("Table of Contents: %s\n", manifest.Book.Title)
 	if manifest.Book.Subtitle != "" {
 		fmt.Printf("%s\n", manifest.Book.Subtitle)

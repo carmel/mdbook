@@ -15,13 +15,13 @@ import (
 )
 
 type mdbArchive struct {
-	zr          *zip.Reader
-	closer      io.Closer
-	entries     map[string]*zip.File
-	entryNames  []string
-	dirEntries  map[string]struct{}
-	cfg         readerConfig
-	bytesRead   atomic.Int64
+	zr         *zip.Reader
+	closer     io.Closer
+	entries    map[string]*zip.File
+	entryNames []string
+	dirEntries map[string]struct{}
+	cfg        readerConfig
+	bytesRead  atomic.Int64
 }
 
 func openArchive(r io.ReaderAt, size int64, closer io.Closer, cfg readerConfig) (*mdbArchive, error) {
@@ -34,10 +34,7 @@ func openArchive(r io.ReaderAt, size int64, closer io.Closer, cfg readerConfig) 
 		return nil, newError(ErrMalformedPackage, "", "failed to open ZIP central directory", err)
 	}
 
-	maxWin := uint64(64 << 20)
-	if uint64(cfg.limits.MaxEntryBytes) > maxWin {
-		maxWin = uint64(cfg.limits.MaxEntryBytes)
-	}
+	maxWin := max(uint64(cfg.limits.MaxEntryBytes), uint64(64<<20))
 	zr.RegisterDecompressor(zstd.ZipMethodWinZip, zstd.ZipDecompressor(zstd.WithDecoderMaxWindow(maxWin)))
 
 	if len(zr.File) > cfg.limits.MaxEntries {
@@ -62,14 +59,8 @@ func openArchive(r io.ReaderAt, size int64, closer io.Closer, cfg readerConfig) 
 		}
 		seenNormalized[normalized] = struct{}{}
 
-		if f.Name == "manifest.json" || strings.EqualFold(f.Name, "manifest.json") {
-			return nil, newError(ErrMalformedPackage, f.Name, "manifest.json is not supported; MDB 1.0 requires manifest.yaml", nil)
-		}
-		if f.Name != "manifest.yaml" && strings.EqualFold(f.Name, "manifest.yaml") {
-			return nil, newError(ErrMalformedPackage, f.Name, "manifest filename must be exact lowercase manifest.yaml", nil)
-		}
-		if f.Name == "manifest.yml" || strings.EqualFold(f.Name, "manifest.yml") {
-			return nil, newError(ErrMalformedPackage, f.Name, "multiple or non-canonical manifest filenames are not supported", nil)
+		if f.Name != "manifest.yaml" && strings.EqualFold(f.Name, "manifest.yaml") && f.Name != "manifest.yml" && strings.EqualFold(f.Name, "manifest.yml") {
+			return nil, newError(ErrMalformedPackage, f.Name, "manifest filename must be exact lowercase manifest.yaml or manifest.yml", nil)
 		}
 
 		if err := zipguard.CheckEntrySecurity(&f.FileHeader); err != nil {

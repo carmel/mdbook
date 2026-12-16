@@ -54,8 +54,7 @@ content:
   encoding: UTF-8
   markdown: GFM
   chapters:
-    - index: 1
-      title: "第一章"
+    - title: "第一章"
       file: "chapters/0001.md"
 org.example.ext:
   flag: true
@@ -180,23 +179,7 @@ org.example.ext:
       );
     });
 
-    test('rejects non-contiguous chapter indices, duplicate IDs, and nested chapter paths', () {
-      final gapIndex = ManifestParser.parseString(
-        _validYaml.replaceFirst('index: 1', 'index: 2'),
-      );
-      expect(
-        () => ManifestValidator.validate(gapIndex),
-        throwsA(isA<MdbValidationException>()),
-      );
-
-      final floatIndex = ManifestParser.parseString(
-        _validYaml.replaceFirst('index: 1', 'index: 1.0'),
-      );
-      expect(
-        () => ManifestValidator.validate(floatIndex),
-        throwsA(isA<MdbValidationException>()),
-      );
-
+    test('rejects nested chapter paths', () {
       final nestedChapter = ManifestParser.parseString(
         _validYaml.replaceFirst('chapters/0001.md', 'chapters/sub/0001.md'),
       );

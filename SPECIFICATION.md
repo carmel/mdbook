@@ -38,8 +38,7 @@ book.mdb
 
 ## 3. Manifest
 
-The only supported manifest filename is `manifest.yaml`. `manifest.json`
-and multiple manifests are not supported.
+The only supported manifest filename is `manifest.yaml`.
 
 Example:
 

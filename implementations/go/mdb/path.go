@@ -11,26 +11,26 @@ import (
 var chapterPathPattern = regexp.MustCompile(`^chapters/[^/]+\.md$`)
 
 var precompressedExtensions = map[string]struct{}{
-	".jpg":  {},
-	".jpeg": {},
-	".png":  {},
-	".webp": {},
-	".gif":  {},
-	".avif": {},
-	".heic": {},
-	".mp3":  {},
-	".aac":  {},
-	".ogg":  {},
-	".opus": {},
-	".flac": {},
-	".mp4":  {},
-	".m4a":  {},
-	".webm": {},
-	".woff": {},
+	".jpg":   {},
+	".jpeg":  {},
+	".png":   {},
+	".webp":  {},
+	".gif":   {},
+	".avif":  {},
+	".heic":  {},
+	".mp3":   {},
+	".aac":   {},
+	".ogg":   {},
+	".opus":  {},
+	".flac":  {},
+	".mp4":   {},
+	".m4a":   {},
+	".webm":  {},
+	".woff":  {},
 	".woff2": {},
-	".zip":  {},
-	".gz":   {},
-	".zst":  {},
+	".zip":   {},
+	".gz":    {},
+	".zst":   {},
 }
 
 // ValidatePackagePath validates a package-relative POSIX file path using OS-independent rules.
@@ -59,7 +59,7 @@ func ValidateAssetPath(p string) error {
 		return err
 	}
 	switch p {
-	case "manifest.yaml", "manifest.json", "summary.md", "checksums.sha256":
+	case "manifest.yaml", "manifest.yml", "summary.md", "checksums.sha256":
 		return newError(ErrPathViolation, p, "asset path conflicts with reserved package file", nil)
 	}
 	return nil

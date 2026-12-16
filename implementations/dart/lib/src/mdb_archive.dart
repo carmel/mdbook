@@ -112,8 +112,7 @@ class MdbArchive {
         'ZIP End of Central Directory not found',
       );
     }
-    if (dir.numberOfThisDisk != 0 ||
-        dir.diskWithTheStartOfTheCentralDirectory != 0) {
+    if (dir.numberOfThisDisk != 0 || dir.diskWithTheStartOfTheCentralDirectory != 0) {
       throw const MdbMalformedPackageException(
         'Multi-volume ZIP files are not supported',
       );
@@ -133,8 +132,7 @@ class MdbArchive {
       final name = zfh.filename;
       PathValidator.validateEntryName(name, allowDirTrailingSlash: true);
 
-      final normalized =
-          name.endsWith('/') ? name.substring(0, name.length - 1) : name;
+      final normalized = name.endsWith('/') ? name.substring(0, name.length - 1) : name;
       if (!seenNormalized.add(normalized)) {
         throw MdbMalformedPackageException(
           'Duplicate ZIP entry name',
@@ -142,21 +140,12 @@ class MdbArchive {
         );
       }
 
-      if (name.toLowerCase() == 'manifest.json') {
-        throw MdbMalformedPackageException(
-          'manifest.json is not supported; MDB 1.0 requires manifest.yaml',
-          path: name,
-        );
-      }
-      if (name != 'manifest.yaml' && name.toLowerCase() == 'manifest.yaml') {
+      if (name != 'manifest.yaml' &&
+          name.toLowerCase() == 'manifest.yaml' &&
+          name != 'manifest.yml' &&
+          name.toLowerCase() != 'manifest.yml') {
         throw MdbMalformedPackageException(
           'Manifest filename must be exact lowercase manifest.yaml',
-          path: name,
-        );
-      }
-      if (name.toLowerCase() == 'manifest.yml') {
-        throw MdbMalformedPackageException(
-          'Non-canonical manifest filename is not supported',
           path: name,
         );
       }
@@ -215,9 +204,7 @@ class MdbArchive {
 
   static void _checkHeaderSecurity(ZipFileHeader zfh) {
     final flags = zfh.generalPurposeBitFlag;
-    if ((flags & 0x01) != 0 ||
-        (flags & 0x40) != 0 ||
-        zfh.compressionMethod == _zipMethodAes) {
+    if ((flags & 0x01) != 0 || (flags & 0x40) != 0 || zfh.compressionMethod == _zipMethodAes) {
       throw MdbMalformedPackageException(
         'Encrypted ZIP entries are not supported',
         path: zfh.filename,
@@ -338,9 +325,7 @@ class MdbArchive {
       throw MdbNotFoundException('Entry does not exist in package', path: name);
     }
 
-    final limit = (maxBytes != null && maxBytes < limits.maxEntryBytes)
-        ? maxBytes
-        : limits.maxEntryBytes;
+    final limit = (maxBytes != null && maxBytes < limits.maxEntryBytes) ? maxBytes : limits.maxEntryBytes;
 
     if (zfh.uncompressedSize > limit) {
       throw MdbResourceLimitException(

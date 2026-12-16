@@ -46,6 +46,36 @@ It provides a simple and extensible way to package books, documents, chapters, a
 - [Go Core Design](GO_CORE_DESIGN.md)
 - [Dart Core Design](DART_CORE_DESIGN.md)
 
+## building and testing
+
+```sh
+cd implementations/go/cmd/mdb
+go build -trimpath -ldflags="-w -s -extldflags '-static'" -buildmode=pie -o mdb
+go test ./...
+cd implementations/dart
+dart pub get
+dart test
+```
+
+## CLI Tools
+
+```sh
+# 查看书籍信息
+mdb info example.mdb
+
+# 校验书籍
+mdb validate example.mdb
+
+# 解包
+mdb extract example.mdb ./output
+
+# 从目录创建书籍
+mdb pack ./book ./example.mdb
+
+# 查看章节目录
+mdb toc example.mdb
+```
+
 ## Contributing
 
 Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting issues or pull requests.

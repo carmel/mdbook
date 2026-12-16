@@ -34,8 +34,7 @@ book.mdb
 
 ## 3. Manifest
 
-唯一文件名为 `manifest.yaml`。不支持
-`manifest.json`，也不允许同一包中出现多个 Manifest。
+唯一文件名为 `manifest.yaml`。
 
 示例：
 

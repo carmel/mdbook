@@ -85,8 +85,7 @@ not claim true random-access streaming.
 
 1.  Open the ZIP and validate entry count, names, duplicates, file
     types, and compression methods.
-2.  Require root `manifest.yaml`; reject `manifest.json` and multiple
-    manifests.
+2.  Require root `manifest.yaml`.
 3.  Apply a strict decompressed-size limit to the manifest.
 4.  Parse YAML and reject duplicate keys, forbidden tags,
     anchors/aliases, multiple documents, and non-string keys. If the

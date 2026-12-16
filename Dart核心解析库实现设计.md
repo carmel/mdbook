@@ -2,10 +2,7 @@
 
 ## 1. 目标与边界
 
-Dart Core 为 MDB 阅读器提供纯 Dart 包解析能力，适用于 Dart CLI 和
-Flutter。负责 ZIP 读取、YAML 解析、Manifest
-校验、章节与资源按需访问；不负责 Flutter UI、Markdown
-排版及业务书架管理。
+Dart Core 为 MDB 阅读器提供纯 Dart 包解析能力，适用于 Dart CLI 和 Flutter。负责 ZIP 读取、YAML 解析、Manifest校验、章节与资源按需访问；不负责 Flutter UI、Markdown排版及业务书架管理。
 
 建议包名：`mdb_reader`。核心 API 尽量不依赖 Flutter。
 
@@ -81,8 +78,7 @@ API 草案中的 `fromBytes` 适用于小文件或测试；大型 MDB
 ## 5. 解析流程
 
 1.  打开 ZIP 并检查条目数量、名称、重复项、文件类型及压缩方法。
-2.  检查根目录 `manifest.yaml` 存在；拒绝 `manifest.json` 和多个
-    Manifest。
+2.  检查根目录 `manifest.yaml` 存在。
 3.  对 Manifest 设置严格的解压大小上限。
 4.  使用 `yaml` 解析为 YAML 节点或 Dart 对象；检查重复键及不允许的
     Tag、Anchor/Alias、多文档和非字符串键。若所用解析器不暴露节点信息，必须通过解析前检查或替代解析器实现这些约束，不能静默放宽规范。

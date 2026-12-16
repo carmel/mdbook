@@ -161,8 +161,9 @@ func yamlNodeToJSON(node *yaml.Node) (any, error) {
 	}
 }
 
-// encodeManifestYAML serializes a Manifest into deterministic, restricted-profile YAML 1.2.
-func encodeManifestYAML(m Manifest) ([]byte, error) {
+// EncodeManifest serializes a Manifest into deterministic, restricted-profile YAML 1.2 bytes.
+// This is the public API for encoding manifests to YAML format.
+func EncodeManifest(m Manifest) ([]byte, error) {
 	root := make(map[string]any, 4+len(m.Extensions))
 	maps.Copy(root, m.Extensions)
 	root["format"] = m.Format
