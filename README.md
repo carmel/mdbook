@@ -42,7 +42,7 @@ It provides a simple and extensible way to package books, documents, chapters, a
 ## Documentation
 
 - [MDB 1.0 Specification](SPECIFICATION.md)
-- [中文规范说明](SPECIFICATION.zh_CN.md)
+- [中文规范说明](SPECIFICATION.zh-CN.md)
 - [Go Core Design](GO_CORE_DESIGN.md)
 - [Dart Core Design](DART_CORE_DESIGN.md)
 
@@ -81,7 +81,9 @@ mdb toc example.mdb
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting issues or pull requests.
+Contributions are welcome. Please read [CONTRIBUTING](CONTRIBUTING.md) before submitting issues or pull requests.
+
+欢迎贡献。在提交 issue 或 pull request 之前，请先阅读 [CONTRIBUTING](CONTRIBUTING.zh-CN.md)。
 
 ## License
 
