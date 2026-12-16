@@ -49,7 +49,6 @@ abstract final class ManifestValidator {
   };
 
   static const Set<String> _knownContentKeys = {
-    'type',
     'encoding',
     'markdown',
     'chapters',
@@ -190,13 +189,6 @@ abstract final class ManifestValidator {
     Map<String, Object?> raw,
     MdbReadLimits limits,
   ) {
-    final type = _requireString(raw, 'type', context: 'content');
-    if (type != 'markdown') {
-      throw MdbValidationException(
-        'content.type must be "markdown", got "$type"',
-        path: 'manifest.yaml',
-      );
-    }
     final encoding = _requireString(raw, 'encoding', context: 'content');
     if (encoding != 'UTF-8') {
       throw MdbValidationException(
@@ -303,7 +295,6 @@ abstract final class ManifestValidator {
     }
 
     return MdbContentMetadata(
-      type: type,
       encoding: encoding,
       markdown: markdown,
       chapters: chapters,

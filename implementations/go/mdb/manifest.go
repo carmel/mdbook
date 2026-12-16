@@ -38,7 +38,6 @@ type BookMetadata struct {
 
 // ContentMetadata describes the book content format and ordered chapter list.
 type ContentMetadata struct {
-	Type       string         `json:"type" yaml:"type"`
 	Encoding   string         `json:"encoding" yaml:"encoding"`
 	Markdown   string         `json:"markdown" yaml:"markdown"`
 	Chapters   []Chapter      `json:"chapters" yaml:"chapters"`

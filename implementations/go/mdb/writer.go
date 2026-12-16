@@ -58,9 +58,6 @@ func (w *Writer) SetManifest(m Manifest) error {
 	if clone.Book.Summary == "" {
 		clone.Book.Summary = "summary.md"
 	}
-	if clone.Content.Type == "" {
-		clone.Content.Type = "markdown"
-	}
 	if clone.Content.Encoding == "" {
 		clone.Content.Encoding = "UTF-8"
 	}

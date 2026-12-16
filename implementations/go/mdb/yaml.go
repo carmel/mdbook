@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"sort"
 	"unicode/utf8"
@@ -163,9 +164,7 @@ func yamlNodeToJSON(node *yaml.Node) (any, error) {
 // encodeManifestYAML serializes a Manifest into deterministic, restricted-profile YAML 1.2.
 func encodeManifestYAML(m Manifest) ([]byte, error) {
 	root := make(map[string]any, 4+len(m.Extensions))
-	for k, v := range m.Extensions {
-		root[k] = v
-	}
+	maps.Copy(root, m.Extensions)
 	root["format"] = m.Format
 	root["version"] = m.Version
 	root["book"] = bookToMap(m.Book)
@@ -189,9 +188,7 @@ func encodeManifestYAML(m Manifest) ([]byte, error) {
 
 func bookToMap(b BookMetadata) map[string]any {
 	m := make(map[string]any)
-	for k, v := range b.Extensions {
-		m[k] = v
-	}
+	maps.Copy(m, b.Extensions)
 	m["id"] = b.ID
 	m["title"] = b.Title
 	if b.Author == nil {
@@ -242,18 +239,13 @@ func bookToMap(b BookMetadata) map[string]any {
 
 func contentToMap(c ContentMetadata) map[string]any {
 	m := make(map[string]any)
-	for k, v := range c.Extensions {
-		m[k] = v
-	}
-	m["type"] = c.Type
+	maps.Copy(m, c.Extensions)
 	m["encoding"] = c.Encoding
 	m["markdown"] = c.Markdown
 	chapters := make([]any, len(c.Chapters))
 	for i, ch := range c.Chapters {
 		cm := make(map[string]any)
-		for k, v := range ch.Extensions {
-			cm[k] = v
-		}
+		maps.Copy(cm, ch.Extensions)
 		cm["index"] = ch.Index
 		cm["title"] = ch.Title
 		cm["file"] = ch.File
@@ -352,11 +344,10 @@ var preferredKeyOrder = map[string]int{
 	"updated_at":   25,
 	"license":      26,
 	"rights":       27,
-	"type":         30,
-	"encoding":     31,
-	"markdown":     32,
-	"file":         33,
-	"chapters":     34,
+	"encoding":     30,
+	"markdown":     31,
+	"file":         32,
+	"chapters":     33,
 }
 
 func orderedKeyLess(a, b string) bool {

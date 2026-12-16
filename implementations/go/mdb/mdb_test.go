@@ -29,7 +29,6 @@ func sampleMinimalManifest() mdb.Manifest {
 			Summary:  "summary.md",
 		},
 		Content: mdb.ContentMetadata{
-			Type:     "markdown",
 			Encoding: "UTF-8",
 			Markdown: "GFM",
 			Chapters: []mdb.Chapter{
@@ -93,7 +92,6 @@ func buildTestBookBytes(t *testing.T, opts ...mdb.WriterOption) []byte {
 	m.Extensions = map[string]any{
 		"org.example.custom": map[string]any{"series": "MDB"},
 	}
-	m.Content.Type = "markdown"
 	m.Content.Chapters = []mdb.Chapter{
 		{Index: 2, Title: "第二章", File: "chapters/0002.md"},
 		{Index: 1, Title: "第一章", File: "chapters/0001.md"},
@@ -308,7 +306,6 @@ book:
   language: "en"
   summary: "summary.md"
 content:
-  type: markdown
   encoding: UTF-8
   markdown: GFM
   chapters:

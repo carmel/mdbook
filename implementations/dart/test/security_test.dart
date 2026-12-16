@@ -17,7 +17,6 @@ book:
   language: "en"
   summary: "summary.md"
 content:
-  type: markdown
   encoding: UTF-8
   markdown: GFM
   chapters:

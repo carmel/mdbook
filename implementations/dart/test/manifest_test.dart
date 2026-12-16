@@ -14,7 +14,6 @@ book:
   language: "zh-CN"
   summary: "summary.md"
 content:
-  type: markdown
   encoding: UTF-8
   markdown: GFM
   chapters:
@@ -53,7 +52,6 @@ book:
   language: "zh-CN"
   summary: "summary.md"
 content:
-  type: markdown
   encoding: UTF-8
   markdown: GFM
   chapters:

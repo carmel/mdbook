@@ -126,7 +126,6 @@ func main() {
 			Rights:      "Copyright 2026",
 		},
 		Content: mdb.ContentMetadata{
-			Type:     "markdown",
 			Encoding: "UTF-8",
 			Markdown: "GFM",
 			Chapters: []mdb.Chapter{
@@ -186,7 +185,6 @@ func main() {
 			Summary:  "summary.md",
 		},
 		Content: mdb.ContentMetadata{
-			Type:     "markdown",
 			Encoding: "UTF-8",
 			Markdown: "GFM",
 			Chapters: []mdb.Chapter{
@@ -210,7 +208,6 @@ book:
   language: "en"
   summary: "summary.md"
 content:
-  type: markdown
   encoding: UTF-8
   markdown: GFM
   chapters:

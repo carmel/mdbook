@@ -105,15 +105,11 @@
     "content": {
       "type": "object",
       "required": [
-        "type",
         "encoding",
         "markdown",
         "chapters"
       ],
       "properties": {
-        "type": {
-          "const": "markdown"
-        },
         "encoding": {
           "const": "UTF-8"
         },

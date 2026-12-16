@@ -132,9 +132,6 @@ func ValidateManifest(m Manifest, limits Limits) error {
 		}
 	}
 
-	if m.Content.Type != "markdown" {
-		return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("content.type must be \"markdown\", got %q", m.Content.Type), nil)
-	}
 	if m.Content.Encoding != "UTF-8" {
 		return newError(ErrValidation, "manifest.yaml", fmt.Sprintf("content.encoding must be \"UTF-8\", got %q", m.Content.Encoding), nil)
 	}
@@ -286,7 +283,6 @@ func decodeBookMetadata(raw map[string]any) BookMetadata {
 
 func decodeContentMetadata(raw map[string]any) (ContentMetadata, error) {
 	var c ContentMetadata
-	c.Type, _ = raw["type"].(string)
 	c.Encoding, _ = raw["encoding"].(string)
 	c.Markdown, _ = raw["markdown"].(string)
 
@@ -321,7 +317,7 @@ func decodeContentMetadata(raw map[string]any) (ContentMetadata, error) {
 
 	for k, v := range raw {
 		switch k {
-		case "type", "encoding", "markdown", "chapters":
+		case "encoding", "markdown", "chapters":
 		default:
 			if c.Extensions == nil {
 				c.Extensions = make(map[string]any)

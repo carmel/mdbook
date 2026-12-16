@@ -52,14 +52,12 @@ class MdbBookMetadata {
 
 /// Content metadata declared under `content` in `manifest.yaml`.
 class MdbContentMetadata {
-  final String type;
   final String encoding;
   final String markdown;
   final List<MdbChapter> chapters;
   final Map<String, Object?> extensions;
 
   MdbContentMetadata({
-    required this.type,
     required this.encoding,
     required this.markdown,
     required List<MdbChapter> chapters,
